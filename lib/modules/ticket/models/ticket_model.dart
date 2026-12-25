@@ -64,6 +64,7 @@ abstract class TicketModel with _$TicketModel {
     @Default(false) bool reopened,
 
     @Default(false) bool verified,
+    String? place,
   }) = _TicketModel;
 
   factory TicketModel.fromJson(Map<String, dynamic> json) =>
@@ -77,11 +78,17 @@ abstract class TicketModel with _$TicketModel {
       startedAt: ticket.startedAt?.toLocal(),
       closedAt: ticket.closedAt?.toLocal(),
       photo: json['hasPhoto'] == true ? '/tickets/${ticket.code}/photo' : null,
+      afterPhoto: json['hasAfterPhoto'] == true
+          ? '/tickets/${ticket.code}/after-photo'
+          : null,
+      place: json['block'] == null
+          ? null
+          : 'Khu ${json['block']}, tầng ${json['floor']}',
     );
   }
 
   SafetyRisk? get danger => device.symptom(symptom)?.danger;
 
   bool get canUndoReopen =>
-      reopened && closedAt != null && status == TicketStatus.assigned;
+      reopened && closedAt != null && status == TicketStatus.waiting;
 }

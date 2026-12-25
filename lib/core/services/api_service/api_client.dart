@@ -34,15 +34,26 @@ class ApiClient {
     Object? data,
   }) => _request(path, Options(method: method), data);
 
+  Future<List<dynamic>> list(String path) => _request(path, Options());
+
+  Future<void> run(String method, String path) =>
+      _request<void>(path, Options(method: method));
+
   Future<Uint8List> bytes(String path) =>
       _request(path, Options(responseType: ResponseType.bytes));
 
   Future<T> _request<T>(String path, Options options, [Object? data]) async {
+    final token = await Storage.getAccessToken();
     try {
       final response = await _dio.request<dynamic>(
         path,
         data: data,
-        options: options.copyWith(headers: {'X-Device-Id': Storage.reporterId}),
+        options: options.copyWith(
+          headers: {
+            'X-Device-Id': Storage.reporterId,
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
       return response.data as T;
     } on DioException catch (error) {

@@ -6,12 +6,16 @@ import 'package:dio/dio.dart';
 
 typedef Json = Map<String, dynamic>;
 
+const techEmail = 'tech@example.test';
+const techPassword = 'test-only';
+
 class FakeApi implements HttpClientAdapter {
   FakeApi() {
     reset();
   }
 
   bool online = true;
+  String? session;
   late List<Json> tickets;
 
   static const _rooms = {
@@ -25,6 +29,7 @@ class FakeApi implements HttpClientAdapter {
 
   void reset() {
     online = true;
+    session = null;
     tickets = [
       _ticket(
         'E201-0145',
@@ -103,6 +108,10 @@ class FakeApi implements HttpClientAdapter {
       'confirmedByMe': mine,
       'mine': mine,
       'hasPhoto': false,
+      'hasAfterPhoto': false,
+      'note': '',
+      'block': code[0],
+      'floor': int.parse(code[1]),
       'reopened': false,
       'pauseReason': null,
       'closeNote': '',
@@ -121,11 +130,15 @@ class FakeApi implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     if (!online) throw const SocketException('offline');
-    final (status, body) = _answer(
-      options.method,
-      options.uri.pathSegments,
-      options.data,
-    );
+    final path = options.uri.pathSegments;
+    if (path.last.endsWith('photo')) {
+      return ResponseBody.fromBytes(base64Decode(_pixel), 200);
+    }
+    final signedIn =
+        session != null && options.headers['Authorization'] == 'Bearer $session';
+    final (status, body) = path.first == 'admin' && !signedIn
+        ? _error(401, 'Bạn cần đăng nhập.')
+        : _answer(options.method, path, options.data);
     return ResponseBody.fromString(
       jsonEncode(body),
       status,
@@ -135,8 +148,56 @@ class FakeApi implements HttpClientAdapter {
     );
   }
 
-  (int, Json) _answer(String method, List<String> path, Object? data) {
+  static const _pixel =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+  (int, Object?) _answer(String method, List<String> path, Object? data) {
     switch ((method, path)) {
+      case ('POST', ['auth', 'login']):
+        final form = data as Json;
+        if (form['email'] != techEmail || form['password'] != techPassword) {
+          return _error(401, 'Email hoặc mật khẩu không đúng.');
+        }
+        session = 'session';
+        return (
+          200,
+          {
+            'token': session,
+            'account': {
+              'email': techEmail,
+              'name': 'Tổ Điện',
+              'role': 'technician',
+              'team': 'Điện',
+            },
+          },
+        );
+      case ('POST', ['auth', 'logout']):
+        session = null;
+        return (204, null);
+      case ('GET', ['admin', 'tickets']):
+        return (
+          200,
+          [
+            for (final t in tickets)
+              if (t['team'] == 'Điện') t,
+          ],
+        );
+      case ('PATCH', ['admin', 'tickets', final code]):
+        return _change(ticket(code), data as Json);
+      case ('POST', ['admin', 'tickets', final code, 'close']):
+        final form = data as FormData;
+        final fields = Map.fromEntries(form.fields);
+        if (form.files.single.key != 'photo') return _error(422, 'Thiếu ảnh.');
+        return (
+          200,
+          ticket(code)..addAll({
+            'status': 'done',
+            'closedAt': DateTime.now().toUtc().toIso8601String(),
+            'hasAfterPhoto': true,
+            'usedParts': jsonDecode(fields['usedParts']!),
+            'closeNote': fields['note'],
+          }),
+        );
       case ('GET', ['rooms', final code]):
         final room = _rooms[code];
         if (room == null) return _error(404, 'Không tìm thấy phòng này.');
@@ -158,6 +219,13 @@ class FakeApi implements HttpClientAdapter {
       case (_, ['tickets', final code, final action]):
         final ticket = _find(code);
         if (ticket == null) return _error(404, 'Không tìm thấy phiếu này.');
+        if (action == 'reopen') {
+          final reopened = method == 'POST';
+          ticket.addAll({
+            'status': reopened ? 'waiting' : 'done',
+            'reopened': reopened,
+          });
+        }
         if (action == 'confirm') {
           ticket['confirmedByMe'] = method == 'POST';
           ticket['confirmCount'] += method == 'POST' ? 1 : -1;
@@ -165,6 +233,20 @@ class FakeApi implements HttpClientAdapter {
         return (200, ticket);
     }
     return _error(404, 'Not Found');
+  }
+
+  (int, Object?) _change(Json ticket, Json change) {
+    switch ((change['action'], ticket['status'])) {
+      case ('accept', 'assigned' || 'paused'):
+        ticket.addAll({'status': 'doing', 'pauseReason': null});
+      case ('pause', 'doing'):
+        ticket.addAll({'status': 'paused', 'pauseReason': change['reason']});
+      case ('giveBack', _):
+        ticket.addAll({'status': 'waiting', 'team': null});
+      default:
+        return _error(409, 'Phiếu vừa đổi trạng thái.');
+    }
+    return (200, ticket);
   }
 
   (int, Json) _send(Map<String, String> form) {

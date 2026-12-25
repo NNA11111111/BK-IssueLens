@@ -11,7 +11,6 @@ class _Keys {
   static const lang = 'lang';
   static const user = 'user';
   static const accessToken = 'access_token';
-  static const refreshToken = 'refresh_token';
   static const deviceId = 'device_id';
   static const pushToken = 'push_token';
   static const apnsToken = 'apns_token';
@@ -90,14 +89,6 @@ class Storage {
     return _getSecure(_Keys.accessToken);
   }
 
-  static Future<void> setRefreshToken(String? refreshToken) async {
-    await _setSecure(_Keys.refreshToken, refreshToken);
-  }
-
-  static Future<String?> getRefreshToken() async {
-    return _getSecure(_Keys.refreshToken);
-  }
-
   static String? get lang => _get(_Keys.lang);
 
   static Future setLang(String? val) => _set(_Keys.lang, val);
@@ -171,7 +162,6 @@ class Storage {
     await _preferences.remove(_Keys.user);
 
     await _storage.delete(key: _Keys.accessToken);
-    await _storage.delete(key: _Keys.refreshToken);
   }
 
   static bool get isLoggedIn => user != null;

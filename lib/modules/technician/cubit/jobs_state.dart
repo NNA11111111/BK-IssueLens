@@ -25,7 +25,10 @@ abstract class JobsState with _$JobsState {
 
     @Default(<TicketModel>[]) List<TicketModel> jobs,
 
+    @Default(true) bool loading,
     String? message,
+    String? problem,
+    @Default(false) bool signedOut,
   }) = _JobsState;
 
   int count(JobTab tab) => jobs.where(tab.contains).length;

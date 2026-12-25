@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:intl/intl.dart';
 
 extension StringValidator on String {
@@ -107,26 +106,6 @@ extension StringValidator on String {
       return 'Invalid name';
     }
     return null;
-  }
-}
-
-extension TokenExtension on String {
-  DateTime getExpiryDateFromToken() {
-    final parts = split('.');
-    if (parts.length != 3) {
-      throw Exception('Invalid token');
-    }
-    final payload = parts[1];
-    final normalized = base64Url.normalize(payload);
-    final resp = utf8.decode(base64Url.decode(normalized));
-    final map = json.decode(resp);
-    final exp = map['exp'] * 1000;
-    return DateTime.fromMillisecondsSinceEpoch(exp);
-  }
-
-  bool isTokenExpired() {
-    final expiryDate = getExpiryDateFromToken();
-    return expiryDate.isBefore(DateTime.now());
   }
 }
 

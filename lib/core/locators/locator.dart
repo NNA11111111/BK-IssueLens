@@ -3,8 +3,6 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../modules/auth/cubits/auth_cubit.dart';
 import '../../modules/auth/repositories/auth_repository.dart';
-import '../../modules/auth/repositories/token_repository.dart';
-import '../../modules/profile/repositories/user_repository.dart';
 import '../../modules/room/repositories/room_repository.dart';
 import '../../modules/technician/cubit/jobs_cubit.dart';
 import '../../modules/ticket/repositories/ticket_repository.dart';
@@ -24,8 +22,6 @@ final router = getIt<AppRouter>();
 final autoRouteObserver = getIt<AutoRouteObserver>();
 
 final authRepository = getIt<AuthRepository>();
-final tokenRepository = getIt<TokenRepository>();
-final userRepository = getIt<UserRepository>();
 final roomRepository = getIt<RoomRepository>();
 final ticketRepository = getIt<TicketRepository>();
 

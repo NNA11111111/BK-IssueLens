@@ -3,19 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rvc_mobile_application/core/app/app_router.dart';
 import 'package:rvc_mobile_application/core/locators/locator.dart';
-import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
-import 'package:rvc_mobile_application/modules/profile/models/user_model.dart';
 
 import 'support/test_app.dart';
 
 void main() {
   setUpAll(() async {
     await setUpTestApp();
-    await Storage.setUser(
-      UserModel(userId: 'test', email: techEmail, displayName: 'Tổ Điện'),
-    );
+    await authRepository.login(techEmail, techPassword);
     await ticketRepository.load('E201-0145');
-    await roomRepository.load('B305');
+    await jobsCubit.refresh();
   });
 
   final pages = <String, PageRouteInfo>{

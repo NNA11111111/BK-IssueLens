@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../common/mixin/cancelable_base_bloc.dart';
 import '../../../core/services/api_service/api_client.dart';
+import '../../../core/services/dialog/dialog_service.dart';
 import '../models/ticket_model.dart';
 import '../repositories/ticket_repository.dart';
 
@@ -38,9 +39,18 @@ class TicketCubit extends Cubit<TicketState>
 
   Future<void> verify() => _tickets.verify(code);
 
-  Future<void> reopen() => _tickets.reopen(code);
+  Future<void> reopen() => _change(_tickets.reopen);
 
-  Future<void> undoReopen() => _tickets.undoReopen(code);
+  Future<void> undoReopen() => _change(_tickets.undoReopen);
+
+  Future<void> _change(Future<void> Function(String) send) async {
+    try {
+      await send(code);
+    } catch (error) {
+      await DialogService.toast(problemOf(error));
+      await load();
+    }
+  }
 
   @override
   Future<void> close() {

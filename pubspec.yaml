@@ -30,7 +30,6 @@ dependencies:
   dio: ^5.8.0+1 # HTTP client mạnh, interceptor, cancel, file, v.v.
   retrofit: ^4.4.2 # Interface-based REST client (codegen) dùng với Dio
   connectivity_plus: ^6.1.3 # Theo dõi trạng thái kết nối mạng
-  http: ^1.5.0 # HTTP client đơn giản (có thể bỏ nếu chỉ dùng Dio)
 
   auto_route: ^10.1.1 # Router codegen (type-safe, guards, nested…)
 

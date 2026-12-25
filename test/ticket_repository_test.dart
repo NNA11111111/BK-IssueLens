@@ -91,32 +91,21 @@ void main() {
     expect(tickets.all, isEmpty);
   });
 
-  test('nhận, tạm dừng, sửa tiếp, đóng, mở lại, hoàn tác', () async {
+  test('mở lại rồi hoàn tác; phiếu đóng lần nữa thì hỏi lại từ đầu', () async {
     final tickets = await newTickets();
-    const code = 'B305-0144';
+    const code = 'B305-0098';
     await tickets.load(code);
-    TicketModel ticket() => tickets.find(code)!;
-
-    await tickets.start(code);
-    expect(ticket().status, TicketStatus.doing);
-    await tickets.pause(code, 'thiếu vật tư');
-    expect(ticket().roomStatusLabel, 'Tạm dừng: thiếu vật tư');
-    await tickets.start(code);
-    expect(ticket().pauseReason, isNull);
-
-    await tickets.close(
-      code,
-      afterPhoto: 'after.jpg',
-      usedParts: {'Bóng tuýp 1,2 m': 2, 'Chấn lưu': 0},
-      note: '  xong ',
-    );
-    expect(ticket().usedPartsLabel, '2 bóng tuýp 1,2 m');
-    expect(ticket().closeNote, 'xong');
-
+    await tickets.verify(code);
     await tickets.reopen(code);
-    expect(ticket().canUndoReopen, isTrue);
+    expect(tickets.find(code)!.canUndoReopen, isTrue);
+    expect(tickets.find(code)!.statusLabel, 'Đã mở lại');
     await tickets.undoReopen(code);
-    expect(ticket().status, TicketStatus.done);
+    expect(tickets.find(code)!.status, TicketStatus.done);
+    expect(tickets.find(code)!.verified, isTrue);
+
+    api.ticket(code)['closedAt'] = '2030-01-01T00:00:00Z';
+    await tickets.load(code);
+    expect(tickets.find(code)!.verified, isFalse);
   });
 
   test('dữ liệu hỏng thì coi như chưa có phiếu', () async {

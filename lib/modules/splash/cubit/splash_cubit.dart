@@ -8,14 +8,12 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import '/common/extensions/string_x.dart';
 
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/utility.dart';
 import '../../../data/local/shared_prefs/storage.dart';
-import '../../auth/models/request/refresh_token_request.dart';
 import '../../profile/models/user_model.dart';
 
 part 'splash_state.dart';
@@ -47,7 +45,7 @@ class SplashCubit extends Cubit<SplashState> {
       await _createUserDefault();
     }
 
-    await _checkToken(context);
+    _openApp(context);
 
     await Storage.incrementAppLaunchCount();
 
@@ -118,86 +116,9 @@ class SplashCubit extends Cubit<SplashState> {
     Storage.setUserDefault(userDefault);
   }
 
-  Future<void> _checkToken(BuildContext context) async {
-    final accessToken = await authRepository.getAccessToken();
-    final refreshToken = await authRepository.getRefreshToken();
-    if (accessToken == null ||
-        refreshToken == null ||
-        accessToken == "" ||
-        refreshToken == "") {
-      logger.i('SPLASH BLOC: Access token or refresh token is null');
-      _startSplashTimer(context, const MainRoute());
-    } else if (accessToken.isTokenExpired()) {
-      logger.i('SPLASH BLOC: Access token is expired, refreshing token...');
-
-      final requestRefreshToken = RefreshTokenRequest(
-        refreshToken: refreshToken,
-      );
-      try {
-        final response = await tokenRepository.getNewToken(requestRefreshToken);
-        authRepository.saveToken(
-          response.meta.accessToken,
-          response.meta.refreshToken,
-        );
-        logger.i('SPLASH BLOC: Token refreshed successfully');
-
-        final userInfo = await userRepository.getProfile();
-        userInfo.fold(
-          (userInfo) {
-            emit(const _Completed());
-            logger.i('SPLASH BLOC: User info fetched successfully');
-            authRepository.saveUserInfo(userInfo.userInfo);
-            authCubit.login(userInfo.userInfo);
-
-            PageRouteInfo targetRoute;
-            if (!userInfo.userInfo.entitlement.premium) {
-              targetRoute = const MainRoute();
-            } else {
-              targetRoute = const MainRoute();
-            }
-
-            _startSplashTimer(context, targetRoute);
-          },
-          (error) {
-            emit(const _Error("Failed to get user info"));
-            logger.e('SPLASH BLOC: Failed to get user info: $error');
-            authCubit.logout();
-            _startSplashTimer(context, const MainRoute());
-          },
-        );
-      } catch (e) {
-        emit(const _Error("Failed to refresh token"));
-        logger.e('SPLASH BLOC: Failed to refresh token: ${e.toString()}');
-        authCubit.logout();
-        _startSplashTimer(context, const MainRoute());
-      }
-    } else {
-      logger.i('SPLASH BLOC: Access token is not expired');
-
-      final userInfo = await userRepository.getProfile();
-      userInfo.fold(
-        (userInfo) {
-          emit(const _Completed());
-          logger.i('SPLASH BLOC: User info fetched successfully');
-          authRepository.saveUserInfo(userInfo.userInfo);
-          authCubit.login(userInfo.userInfo);
-
-          PageRouteInfo targetRoute;
-          if (!userInfo.userInfo.entitlement.premium) {
-            targetRoute = const MainRoute();
-          } else {
-            targetRoute = const MainRoute();
-          }
-
-          _startSplashTimer(context, targetRoute);
-        },
-        (error) {
-          emit(const _Error("Failed to get user info"));
-          logger.e('SPLASH BLOC: Failed to get user info: $error');
-          authCubit.logout();
-          _startSplashTimer(context, const MainRoute());
-        },
-      );
-    }
+  void _openApp(BuildContext context) {
+    final user = Storage.user;
+    if (user != null) authCubit.login(user);
+    _startSplashTimer(context, const MainRoute());
   }
 }

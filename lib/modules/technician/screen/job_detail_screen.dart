@@ -39,8 +39,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   }
 
   Future<void> _giveBack() async {
-    await jobsCubit.giveBack(widget.code);
-    if (mounted) await context.router.maybePop();
+    final done = await jobsCubit.giveBack(widget.code);
+    if (done && mounted) await context.router.maybePop();
   }
 
   @override
@@ -54,7 +54,6 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         if (job == null) return const TicketNotFound();
         _lastJob = job;
         final choosing = _choosingReason && job.status == TicketStatus.doing;
-        final place = roomRepository.find(job.roomCode)?.place;
 
         return AppPage(
           pinnedHeader: CompactHeader(
@@ -73,7 +72,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                   '${job.roomCode}: ${job.name}',
                   style: ts(26, weight: FontWeight.w800, height: 1.25),
                 ),
-                Text([?place, job.jobMeta].join('. '), style: mutedStyle(14)),
+                Text([?job.place, job.jobMeta].join('. '), style: mutedStyle(14)),
               ],
             ),
             if (choosing) _reasons() else ..._info(job),

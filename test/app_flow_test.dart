@@ -115,7 +115,7 @@ void main() {
     await t.openApp(TicketRoute(code: 'B305-0098'));
     expect(find.text('1 bóng tuýp 1,2 m'), findsOneWidget);
     await t.tapText('Vẫn còn lỗi');
-    expect(ticketRepository.find('B305-0098')!.status, TicketStatus.assigned);
+    expect(ticketRepository.find('B305-0098')!.status, TicketStatus.waiting);
     await t.tapText('Bấm nhầm, hoàn tác');
     await t.tapText('Đã hết lỗi');
     expect(find.text('Cảm ơn bạn đã xác nhận'), findsOneWidget);
@@ -125,7 +125,6 @@ void main() {
   testWidgets('kỹ thuật viên: đăng nhập, tạm dừng, trả phiếu, thoát', (
     t,
   ) async {
-    await t.runAsync(() => roomRepository.load('B305'));
     await t.openApp(const TechnicianLoginRoute());
     final fields = find.byType(TextField);
     await t.tapText('Đăng nhập');
@@ -157,9 +156,36 @@ void main() {
     await t.tapText('Chưa sửa được');
     await t.tapText('Không phải việc của tổ');
     expect(find.textContaining('Đã trả phiếu B305-0144'), findsOneWidget);
-    expect(ticketRepository.find('B305-0144')!.team, isNull);
+    expect(jobsCubit.state.job('B305-0144'), isNull);
 
     await t.tapText('Đăng xuất');
+    expect(router.current.name, TechnicianLoginRoute.name);
+    expect(Storage.isLoggedIn, isFalse);
+    expect(api.session, isNull);
+    await t.closeApp();
+  });
+
+  testWidgets('việc mới giao tự hiện ra, hết phiên thì về đăng nhập', (t) async {
+    await t.runAsync(() => authRepository.login(techEmail, techPassword));
+    await t.openApp(const JobsRoute());
+    expect(find.text('Mới giao (1)'), findsOneWidget);
+
+    api.ticket('C204-0136').addAll({'status': 'assigned', 'team': 'Điện'});
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
+    expect(find.text('Mới giao (2)'), findsOneWidget);
+
+    api.online = false;
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
+    expect(find.textContaining('mất mạng'), findsOneWidget);
+    expect(find.text('Mới giao (2)'), findsOneWidget);
+
+    api
+      ..online = true
+      ..session = null;
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
     expect(router.current.name, TechnicianLoginRoute.name);
     expect(Storage.isLoggedIn, isFalse);
     await t.closeApp();

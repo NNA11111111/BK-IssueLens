@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -22,9 +21,6 @@ class TicketRepository {
   final ApiClient _api;
   final PhotoService _photos;
   late final BehaviorSubject<List<TicketModel>> _subject;
-
-  @visibleForTesting
-  DateTime Function() now = DateTime.now;
 
   Stream<List<TicketModel>> watch() => _subject.stream;
 
@@ -130,7 +126,10 @@ class TicketRepository {
     final old = find(fresh.code);
     return old == null
         ? fresh
-        : fresh.copyWith(notify: old.notify, verified: old.verified);
+        : fresh.copyWith(
+            notify: old.notify,
+            verified: old.verified && old.closedAt == fresh.closedAt,
+          );
   }
 
   Future<TicketModel> _receive(Map<String, dynamic> json) async {
@@ -149,62 +148,12 @@ class TicketRepository {
   Future<void> verify(String code) =>
       _update(code, (t) => t.copyWith(verified: true));
 
-  Future<void> reopen(String code) => _update(
-    code,
-    (t) => t.copyWith(status: TicketStatus.assigned, reopened: true),
-  );
+  Future<void> reopen(String code) => _setReopened('POST', code);
 
-  Future<void> undoReopen(String code) => _update(
-    code,
-    (t) => t.canUndoReopen
-        ? t.copyWith(status: TicketStatus.done, reopened: false)
-        : t,
-  );
+  Future<void> undoReopen(String code) => _setReopened('DELETE', code);
 
-  Future<void> start(String code) => _update(
-    code,
-    (t) => t.copyWith(
-      status: TicketStatus.doing,
-      startedAt: now(),
-      pauseReason: null,
-    ),
-  );
-
-  Future<void> pause(String code, String reason) => _update(
-    code,
-    (t) => t.copyWith(status: TicketStatus.paused, pauseReason: reason),
-  );
-
-  Future<void> giveBack(String code) => _update(
-    code,
-    (t) => t.copyWith(
-      status: TicketStatus.waiting,
-      team: null,
-      assignedAt: null,
-      startedAt: null,
-      pauseReason: null,
-    ),
-  );
-
-  Future<TicketModel?> close(
-    String code, {
-    required String afterPhoto,
-    required Map<String, int> usedParts,
-    String note = '',
-  }) async {
-    await _update(
-      code,
-      (t) => t.copyWith(
-        status: TicketStatus.done,
-        closedAt: now(),
-        afterPhoto: afterPhoto,
-        usedParts: usedParts,
-        closeNote: note.trim(),
-        reopened: false,
-        verified: false,
-      ),
-    );
-    return find(code);
+  Future<void> _setReopened(String method, String code) async {
+    await _receive(await _api.send(method, '/tickets/$code/reopen'));
   }
 
   ReportDraft? heldDraft(String roomCode) {

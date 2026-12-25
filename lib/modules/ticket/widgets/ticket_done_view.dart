@@ -59,7 +59,7 @@ class TicketDoneView extends StatelessWidget {
               InfoRow('Ghi chú', ticket.closeNote),
           ],
         ),
-        SectionCard(children: _verdict(context)),
+        if (ticket.mine) SectionCard(children: _verdict(context)),
       ],
     );
   }

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
-import '../../../core/services/dialog/dialog_service.dart';
-import '../../../core/utils/logger.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_page.dart';
@@ -29,7 +27,7 @@ class CloseJobScreen extends StatefulWidget {
 }
 
 class _CloseJobScreenState extends State<CloseJobScreen> {
-  late final _job = ticketRepository.find(widget.code);
+  late final _job = jobsCubit.state.job(widget.code);
 
   late final Map<String, int> _parts = {
     for (final (i, part) in (_job?.device.parts ?? const <String>[]).indexed)
@@ -61,21 +59,18 @@ class _CloseJobScreenState extends State<CloseJobScreen> {
 
   Future<void> _finish(PhotoDraft photo) async {
     setState(() => _saving = true);
-    try {
-      await jobsCubit.finish(
-        widget.code,
-        photo: photo,
-        usedParts: _parts,
-        note: _note.text,
-      );
-      _photo = null;
-      if (!mounted) return;
+    final done = await jobsCubit.finish(
+      widget.code,
+      photo: photo,
+      usedParts: _parts,
+      note: _note.text,
+    );
+    if (done) _photo = null;
+    if (!mounted) return;
+    if (done) {
       context.router.popUntilRouteWithName(JobsRoute.name);
-    } catch (error) {
-      logger.e('Cannot close ticket: $error');
-      if (!mounted) return;
+    } else {
       setState(() => _saving = false);
-      await DialogService.toast('Chưa đóng được phiếu, hãy thử lại');
     }
   }
 

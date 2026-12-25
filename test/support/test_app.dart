@@ -14,19 +14,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_api.dart';
 
-const techEmail = 'tech@example.test';
-const techPassword = 'test-only';
+export 'fake_api.dart' show techEmail, techPassword;
 
 final api = FakeApi();
 
 Future<void> setUpTestApp() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
+  final secrets = <Object?, Object?>{};
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-    (_) async => null,
+    (call) async {
+      final key = call.arguments['key'];
+      return switch (call.method) {
+        'read' => secrets[key],
+        'write' => secrets[key] = call.arguments['value'],
+        'delete' => secrets.remove(key),
+        _ => null,
+      };
+    },
   );
   messenger.setMockMethodCallHandler(
     const MethodChannel('dev.fluttercommunity.plus/connectivity'),
@@ -37,11 +45,7 @@ Future<void> setUpTestApp() async {
     (_) async => null,
   );
   dotenv.testLoad(
-    mergeWith: {
-      'API_URL_FUNCTION': 'http://api.test',
-      'DEMO_TECH_EMAIL': techEmail,
-      'DEMO_TECH_PASSWORD': techPassword,
-    },
+    mergeWith: {'API_URL_FUNCTION': 'http://api.test'},
   );
   await Storage.setup();
   await GetItUtils.setup();
