@@ -12,7 +12,13 @@ class TicketWatch {
   static bool get supported => defaultTargetPlatform == TargetPlatform.android;
 
   static Future<void> setup() async {
-    if (supported) await Workmanager().initialize(_run);
+    if (!supported) return;
+    await Workmanager().initialize(_run);
+    await resume();
+  }
+
+  static Future<void> resume() async {
+    if (supported && ticketRepository.isWatching) await start();
   }
 
   static Future<void> start() => Workmanager().registerPeriodicTask(
