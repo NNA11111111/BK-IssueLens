@@ -74,20 +74,24 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-export function useApi<T>(path: string) {
+export function useApi<T>(path: string, load: typeof api = api) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState<ApiError>();
 
   useEffect(() => {
     let current = true;
-    api<T>(path).then(
-      (value) => current && setData(value),
+    load<T>(path).then(
+      (value) => {
+        if (!current) return;
+        setData(value);
+        setError(undefined);
+      },
       (reason) => current && setError(reason),
     );
     return () => {
       current = false;
     };
-  }, [path]);
+  }, [path, load]);
 
   return { data, error, setData };
 }

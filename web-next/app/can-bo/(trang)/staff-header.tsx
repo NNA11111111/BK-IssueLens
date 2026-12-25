@@ -5,7 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import styles from "./staff.module.css";
 
-const links = [{ href: "/can-bo", label: "Hàng đợi" }];
+const links = [
+  { href: "/can-bo", label: "Hàng đợi" },
+  { href: "/can-bo/diem-nong", label: "Điểm nóng" },
+  { href: "/can-bo/phong", label: "Phòng và mã QR" },
+];
 
 export function StaffHeader() {
   const path = usePathname();

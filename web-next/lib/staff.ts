@@ -28,6 +28,24 @@ export type StaffTicket = Ticket & {
   roomKind: string;
 };
 
+export type StaffRoom = {
+  code: string;
+  block: string;
+  floor: number;
+  kind: string;
+  openTickets: number;
+  sendPhotosToAi: boolean;
+};
+
+export type Stats = {
+  since: string;
+  ticketCount: number;
+  rooms: string[];
+  failures: { roomCode: string; device: string; count: number }[];
+  repairTimes: { team: string; ticketCount: number; meanHours: number }[];
+  usedParts: Record<string, number>;
+};
+
 export type Change =
   | { action: "assign"; team: string }
   | { action: "setPriority"; priority: Priority }
