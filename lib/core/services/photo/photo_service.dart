@@ -1,7 +1,10 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:image/image.dart' as img;
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +17,7 @@ import '../../utils/logger.dart';
 @lazySingleton
 class PhotoService {
   static const _maxSide = 1280;
+  static const _quality = 80;
 
   Directory? _dir;
 
@@ -26,7 +30,7 @@ class PhotoService {
 
   Future<PhotoDraft> importCapture(String rawPath) async {
     final raw = File(rawPath);
-    final temp = file('${const Uuid().v4()}.tmp.png');
+    final temp = file('${const Uuid().v4()}.tmp.jpg');
     try {
       final image = await _decode(raw);
       await _write(temp, image);
@@ -41,7 +45,7 @@ class PhotoService {
       final masked = faces == null || faces.isEmpty
           ? image
           : await _pixelate(image, faces);
-      final name = '${const Uuid().v4()}.png';
+      final name = '${const Uuid().v4()}.jpg';
       await _write(file(name), masked);
 
       final draft = PhotoDraft(
@@ -87,7 +91,7 @@ class PhotoService {
         );
       }
     });
-    final name = '${const Uuid().v4()}.png';
+    final name = '${const Uuid().v4()}.jpg';
     await _write(file(name), masked);
     image.dispose();
     masked.dispose();
@@ -130,8 +134,27 @@ class PhotoService {
   }
 
   Future<void> _write(File target, ui.Image image) async {
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    await target.writeAsBytes(data!.buffer.asUint8List(), flush: true);
+    final data = await image.toByteData();
+    final jpeg = await compute(_encode, (
+      image.width,
+      image.height,
+      data!.buffer,
+    ));
+    await target.writeAsBytes(jpeg, flush: true);
+  }
+
+  static Uint8List _encode((int, int, ByteBuffer) pixels) {
+    final (width, height, bytes) = pixels;
+    return img.encodeJpg(
+      img.Image.fromBytes(
+        width: width,
+        height: height,
+        bytes: bytes,
+        numChannels: 4,
+      ),
+      quality: _quality,
+      chroma: img.JpegChroma.yuv420,
+    );
   }
 
   Future<List<ui.Rect>> _findFaces(String path) async {

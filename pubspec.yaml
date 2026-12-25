@@ -76,6 +76,7 @@ dependencies:
   auto_size_text: ^3.0.0
   mobile_device_identifier: ^0.0.3
 
+  image: ^4.5.4
   image_picker: 1.1.2 # Chọn ảnh từ thiết bị
   image_cropper: ^8.0.2 # Cắt ảnh
   animated_bottom_navigation_bar: ^1.4.0
