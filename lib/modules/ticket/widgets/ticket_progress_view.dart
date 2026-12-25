@@ -1,0 +1,109 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../common/constants/constants.dart';
+import '../../../common/generated/colors.gen.dart';
+import '../../../core/app/app_navigation.dart';
+import '../../../core/app/app_router.dart';
+import '../../../core/locators/locator.dart';
+import '../../../core/services/dialog/dialog_service.dart';
+import '../../../shared/themes/app_text_style.dart';
+import '../../../shared/widgets/app_buttons.dart';
+import '../../../shared/widgets/app_cards.dart';
+import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/copy_button.dart';
+import '../cubit/ticket_cubit.dart';
+import '../models/ticket_model.dart';
+import '../models/ticket_text.dart';
+import 'ticket_timeline.dart';
+
+/// Phiếu chưa sửa xong: các bước xử lý và nút nhận thông báo.
+class TicketProgressView extends StatelessWidget {
+  const TicketProgressView({super.key, required this.ticket});
+
+  final TicketModel ticket;
+
+  Future<void> _toggleNotify(BuildContext context) async {
+    final cubit = context.read<TicketCubit>();
+    if (ticket.notify) return cubit.setNotify(false);
+    if (await notificationService.requestPermission()) {
+      await cubit.setNotify(true);
+    } else {
+      await DialogService.toast(
+        'Hãy bật quyền thông báo cho app trong cài đặt máy',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sentAt = ticket.reportedAt;
+    return AppPage(
+      header: HeroHeader(
+        leading: 'Phiếu ${ticket.code}',
+        trailing: 'Gửi ${TicketText.relative(sentAt)}',
+        title: ticket.statusLabel,
+        titleSize: 48,
+        subtitle: '${ticket.name}, phòng ${ticket.roomCode}',
+      ),
+      gap: 24,
+      footer: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: LinkButton(
+                'Về phòng ${ticket.roomCode}',
+                padding: EdgeInsets.zero,
+                onPressed: () => context.goToRoom(ticket.roomCode),
+              ),
+            ),
+            Flexible(
+              child: LinkButton(
+                'Phiếu của tôi',
+                padding: EdgeInsets.zero,
+                onPressed: () => context.router.pushAndPopUntil(
+                  const MyTicketsRoute(),
+                  predicate: (route) => route.settings.name == MainRoute.name,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+      children: [
+        TicketTimeline(ticket: ticket),
+        SectionCard(
+          gap: 14,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text('Báo cho tôi khi sửa xong', style: sectionTitleStyle),
+                Text(
+                  'Máy hiện thông báo khi phiếu được đóng. Hoặc lưu đường dẫn '
+                  'để xem lại.',
+                  style: mutedStyle(14),
+                ),
+              ],
+            ),
+            SecondaryButton(
+              ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
+              minHeight: 50,
+              filled: !ticket.notify,
+              selected: ticket.notify,
+              onPressed: () => _toggleNotify(context),
+            ),
+            CopyButton(
+              label: 'Sao chép đường dẫn',
+              borderColor: ColorName.inputBorder,
+              text: 'https://${AppConstants.linkHost}/p/${ticket.code}',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

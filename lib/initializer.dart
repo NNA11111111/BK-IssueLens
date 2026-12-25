@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -51,13 +52,16 @@ class Initializer {
         await dotenv.load(fileName: '.env');
 
         // Bật thu thập Analytics (nếu app có yêu cầu consent, đọc cờ từ prefs/remote config rồi quyết định bật/tắt)
-        await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+        await _initFirebase();
 
         // Local storage (SharedPreferences, RxSharedPreferences, SecureStorage)
         await Storage.setup();
 
         // Dependency Injection (get_it / injectable)
         await GetItUtils.setup();
+
+        // Thư mục chứa ảnh hiện trường
+        await photoService.setup();
 
         // Thiết lập hooks bắt lỗi toàn cục (Flutter / Engine / Isolate)
         await _setupErrorHooks(talker);
@@ -106,6 +110,17 @@ class Initializer {
         }
       },
     );
+  }
+
+  /// Khởi tạo Firebase. Máy chưa có file cấu hình (google-services.json /
+  /// GoogleService-Info.plist) thì bỏ qua để app vẫn mở được.
+  Future<void> _initFirebase() async {
+    try {
+      await Firebase.initializeApp();
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+    } catch (error) {
+      if (kDebugMode) print('Firebase is not configured, skipped: $error');
+    }
   }
 
   /// Tuỳ biến thanh trạng thái và thanh điều hướng hệ thống theo theme

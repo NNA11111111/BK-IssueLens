@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../../common/constants/constants.dart';
 import '../../../../../common/mixin/cancelable_base_bloc.dart';
 import '../../../../../core/locators/locator.dart';
 import '../../../../../core/utils/logger.dart';
@@ -18,6 +19,8 @@ class SignInCubit extends Cubit<SignInState>
 
   FutureOr<void> signIn(String username, String password) async {
     emit(const SignInState.loading());
+
+    if (AppConstants.isDemo) return _signInDemo(username, password);
 
     final loginRequest = LoginRequest(email: username, password: password);
 
@@ -52,5 +55,29 @@ class SignInCubit extends Cubit<SignInState>
         emit(SignInState.error(errorMessage: failure.displayMessage));
       },
     );
+  }
+
+  /// Chưa có API: chỉ nhận tài khoản dùng thử khai báo trong .env.
+  Future<void> _signInDemo(String email, String password) async {
+    final isValid =
+        AppConstants.demoTechPassword.isNotEmpty &&
+        email.trim().toLowerCase() == AppConstants.demoTechEmail &&
+        password == AppConstants.demoTechPassword;
+    if (!isValid) {
+      emit(
+        const SignInState.error(
+          errorMessage: 'Email hoặc mật khẩu không đúng.',
+        ),
+      );
+      return;
+    }
+    final user = UserModel(
+      userId: 'demo-to-dien',
+      email: AppConstants.demoTechEmail,
+      displayName: 'Tổ Điện',
+      role: 'technician',
+    );
+    await authRepository.saveUserInfo(user);
+    emit(SignInState.success(user: user));
   }
 }

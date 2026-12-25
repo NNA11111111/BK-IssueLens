@@ -21,6 +21,8 @@ class _Keys {
   static const appLaunchCount = 'app_launch_count';
   static const deviceName = 'device_name';
   static const userDefault = 'user_default';
+  static const tickets = 'tickets';
+  static const reportDraft = 'report_draft';
 }
 
 class Storage {
@@ -206,4 +208,15 @@ class Storage {
     final jsonUser = jsonEncode(user.toJson()); // Chuyển UserModel thành JSON
     await _set(_Keys.userDefault, jsonUser); // Lưu JSON vào SharedPreferences
   }
+
+  // Phiếu báo hỏng lưu trên máy (JSON)
+  static String? get tickets => _get<String>(_Keys.tickets);
+
+  static Future<void> setTickets(String? json) => _set(_Keys.tickets, json);
+
+  // Phiếu chưa gửi được vì mất mạng (JSON)
+  static String? get reportDraft => _get<String>(_Keys.reportDraft);
+
+  static Future<void> setReportDraft(String? json) =>
+      _set(_Keys.reportDraft, json);
 }

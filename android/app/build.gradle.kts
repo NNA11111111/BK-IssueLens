@@ -3,13 +3,17 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
-    id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// START: FlutterFire Configuration
+// Chỉ bật khi máy đã có google-services.json (file cấu hình riêng, không nằm trong repo)
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+// END: FlutterFire Configuration
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
