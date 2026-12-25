@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type Priority = "urgent" | "high" | "normal" | "low";
 
-export type Status = "waiting" | "assigned" | "doing" | "paused" | "done";
+export type Status = "waiting" | "assigned" | "doing" | "paused" | "done" | "dropped";
 
 export type Ticket = {
   code: string;
@@ -20,6 +20,7 @@ export type Ticket = {
   mine: boolean;
   reopened: boolean;
   pauseReason: string | null;
+  dropReason: string | null;
   usedParts: Record<string, number>;
   reportedAt: string;
   assignedAt: string | null;

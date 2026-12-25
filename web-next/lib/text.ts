@@ -50,6 +50,7 @@ export function statusLabel(ticket: Ticket) {
     doing: "Đang sửa",
     paused: "Tạm dừng",
     done: "Đã sửa xong",
+    dropped: "Không xử lý",
   }[ticket.status];
 }
 
@@ -60,6 +61,7 @@ export function roomStatusLabel(ticket: Ticket) {
     doing: "Kỹ thuật viên đã nhận",
     paused: `Tạm dừng: ${ticket.pauseReason}`,
     done: "Đã sửa xong",
+    dropped: `Không xử lý: ${ticket.dropReason}`,
   }[ticket.status];
 }
 

@@ -29,6 +29,16 @@ function stepsOf(ticket: Ticket): Step[] {
     detail: dateTime(ticket.reportedAt),
     state: "done",
   };
+  if (status === "dropped") {
+    return [
+      received,
+      {
+        title: "Cán bộ không xử lý phiếu này",
+        detail: `Lý do: ${ticket.dropReason}`,
+        state: "current",
+      },
+    ];
+  }
   const review: Step =
     status === "waiting"
       ? {
