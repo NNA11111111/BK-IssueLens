@@ -2,7 +2,7 @@
 
 Ứng dụng báo hỏng thiết bị phòng học cho Trường Đại học Bách khoa, Đại học Đà Nẵng. Sinh viên và giảng viên quét mã QR ở cửa phòng, chọn lỗi, chụp ảnh rồi gửi phiếu. Kỹ thuật viên nhận việc và đóng phiếu ngay trên app.
 
-Repo này là phần App, viết bằng Flutter. Phần Web cho cán bộ điều phối chưa có ở đây.
+Repo này là phần App, viết bằng Flutter. Phần Web cho cán bộ điều phối chưa có ở đây. Bản thiết kế nằm ở [`docs/Giao diện BK-IssueLens.html`](docs/Giao%20di%E1%BB%87n%20BK-IssueLens.html), tải về rồi mở bằng trình duyệt.
 
 > **Trạng thái:** giao diện App đã xong. Chưa có API nên phiếu chỉ lưu trên máy, xem [Giới hạn hiện tại](#giới-hạn-hiện-tại).
 
