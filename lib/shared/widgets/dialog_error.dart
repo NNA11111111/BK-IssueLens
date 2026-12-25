@@ -5,8 +5,6 @@ import '../../common/generated/assets.gen.dart';
 import '../../core/language/generated/l10n.dart';
 import 'app_text.dart';
 
-/// DEPRECATED: Sử dụng DialogService.showError() thay thế
-/// Widget này được giữ lại để tương thích ngược
 @Deprecated('Sử dụng DialogService.showError() để hiển thị error dialog')
 class DialogError extends StatelessWidget {
   const DialogError({
@@ -31,13 +29,11 @@ class DialogError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16), // Bo góc popup
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          mainAxisSize: MainAxisSize.min, // Chỉ chiếm không gian cần thiết
+          mainAxisSize: MainAxisSize.min,
           children: [
             Assets.icons.icError.image(width: 60, height: 60),
             const SizedBox(height: 16),

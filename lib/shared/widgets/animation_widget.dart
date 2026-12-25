@@ -32,7 +32,6 @@ class _AnimationWidgetState extends State<AnimationWidget>
           : null,
     );
 
-    // Chỉ repeat nếu đã có duration
     if (widget.duration != null) {
       _controller.repeat();
     }
@@ -57,7 +56,6 @@ class _AnimationWidgetState extends State<AnimationWidget>
           controller: _controller,
           onLoaded: (composition) {
             _controller.duration = composition.duration;
-            // Bắt đầu animation sau khi load xong
             _controller.repeat();
           },
           fit: BoxFit.fill,

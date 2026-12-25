@@ -1,22 +1,39 @@
-/// [Routers] contains the routes path.
-/// These can be used to make push screen call via Routers.
 class Routers {
-  // Path routers
-  ///[splashScreen] is the first screen of the app.
   static const splashScreen = '/';
 
-  ///[welcomeScreen] screen route.
   static const welcomeScreen = '/welcome';
 
-  ///[mainScreen] screen route.
   static const mainScreen = '/main';
 
-  ///[homePage] page route.
   static const homePage = 'home';
 
-  ///[profilePage] page route.
   static const profilePage = 'profile';
 
-  ///[settingsScreen] screen route.
   static const settingsScreen = '/settings';
+
+  static const scanScreen = '/scan';
+
+  static const roomScreen = '/room/:code';
+
+  static const reportScreen = '/report/:roomCode';
+
+  static const captureScreen = '/capture';
+
+  static const maskScreen = '/mask';
+
+  static const reportSentScreen = '/report-sent/:code';
+
+  static const ticketScreen = '/ticket/:code';
+
+  static const myTicketsScreen = '/my-tickets';
+
+  static const privacyScreen = '/privacy';
+
+  static const technicianLoginScreen = '/technician/login';
+
+  static const jobsScreen = '/technician/jobs';
+
+  static const jobDetailScreen = '/technician/jobs/:code';
+
+  static const closeJobScreen = '/technician/jobs/:code/close';
 }

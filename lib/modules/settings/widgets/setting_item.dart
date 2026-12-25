@@ -127,7 +127,6 @@ class _SettingItemState extends State<SettingItem>
           ),
           child: Stack(
             children: [
-              // Decorative circle in top right
               Positioned(
                 top: -20.h,
                 right: -20.w,
@@ -149,7 +148,6 @@ class _SettingItemState extends State<SettingItem>
                   ),
                 ),
               ),
-              // Main content
               Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -161,7 +159,6 @@ class _SettingItemState extends State<SettingItem>
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Icon container with gradient background
                       Container(
                         width: 56.w,
                         height: 56.h,
@@ -205,7 +202,6 @@ class _SettingItemState extends State<SettingItem>
                         ),
                       ),
                       SizedBox(height: 12.h),
-                      // Title
                       AppText(
                         widget.title,
                         fontSize: 14,
@@ -218,7 +214,6 @@ class _SettingItemState extends State<SettingItem>
                       ),
                       if (widget.subtitle != null) ...[
                         SizedBox(height: 4.h),
-                        // Subtitle text
                         AppText(
                           widget.subtitle!,
                           fontSize: 11,

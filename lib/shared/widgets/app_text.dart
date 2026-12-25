@@ -65,8 +65,6 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Màu chữ mặc định: tự động thay đổi theo theme
-    // Dark mode: màu trắng, Light mode: màu đen
     final defaultTextColor = textColor ?? context.colorScheme.onSurface;
 
     return IgnorePointer(

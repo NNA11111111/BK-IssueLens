@@ -12,7 +12,6 @@ import 'logger.dart';
 Future<File> cacheAvatarImage(String url) async {
   final directory = await getTemporaryDirectory();
 
-  // Generate a unique file name using URL and timestamp
   final timestamp = DateTime.now().millisecondsSinceEpoch;
   final fileName = 'cached_avatar_${url.hashCode}_$timestamp.jpg';
   final filePath = path.join(directory.path, fileName);
@@ -28,7 +27,6 @@ Future<File> cacheAvatarImage(String url) async {
     await file.writeAsBytes(response.data);
     logger.d('Avatar cached at $filePath');
 
-    // Kiểm tra tính hợp lệ của ảnh
     if (!await isValidImage(file)) {
       logger.e(
         'Downloaded file is not a valid image. Replacing with default asset.',
@@ -59,10 +57,10 @@ Future<bool> isValidImage(File file) async {
   try {
     final bytes = await file.readAsBytes();
     final image = img.decodeImage(bytes);
-    return image != null; // Trả về true nếu tệp là ảnh hợp lệ
+    return image != null;
   } catch (e) {
     logger.e('Error validating image file: $e');
-    return false; // Trả về false nếu không thể đọc được ảnh
+    return false;
   }
 }
 

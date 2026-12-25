@@ -23,15 +23,12 @@ class SettingsBody extends StatelessWidget {
               children: [
                 SizedBox(height: 8.h),
 
-                // System Section
                 const SystemSection(),
                 SizedBox(height: 32.h),
 
-                // Support Section
                 const SupportSection(),
                 SizedBox(height: 32.h),
 
-                // Legal Section
                 const LegalSection(),
                 SizedBox(height: 24.h),
               ],

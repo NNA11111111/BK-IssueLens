@@ -17,6 +17,7 @@ abstract class UserModel with _$UserModel {
     @Default("") String phone,
     @Default("") String methodSignUp,
     @Default("user") String role,
+    @Default("") String team,
     int? gender,
     @Default("") String fcmToken,
     @Default(false) bool isActive,
@@ -27,7 +28,7 @@ abstract class UserModel with _$UserModel {
     List<UserModel>? followers,
     List<UserModel>? following,
     FollowStatsModel? stats,
-    @Default(false) bool isFollowing, // Use in context of another user
+    @Default(false) bool isFollowing,
     @Default(EntitlementUserModel()) EntitlementUserModel entitlement,
   }) = _UserModel;
 

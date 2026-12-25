@@ -11,7 +11,6 @@ class _Keys {
   static const lang = 'lang';
   static const user = 'user';
   static const accessToken = 'access_token';
-  static const refreshToken = 'refresh_token';
   static const deviceId = 'device_id';
   static const pushToken = 'push_token';
   static const apnsToken = 'apns_token';
@@ -21,6 +20,9 @@ class _Keys {
   static const appLaunchCount = 'app_launch_count';
   static const deviceName = 'device_name';
   static const userDefault = 'user_default';
+  static const reporterId = 'reporter_id';
+  static const myTickets = 'my_tickets';
+  static const reportDraft = 'report_draft';
 }
 
 class Storage {
@@ -87,14 +89,6 @@ class Storage {
     return _getSecure(_Keys.accessToken);
   }
 
-  static Future<void> setRefreshToken(String? refreshToken) async {
-    await _setSecure(_Keys.refreshToken, refreshToken);
-  }
-
-  static Future<String?> getRefreshToken() async {
-    return _getSecure(_Keys.refreshToken);
-  }
-
   static String? get lang => _get(_Keys.lang);
 
   static Future setLang(String? val) => _set(_Keys.lang, val);
@@ -137,7 +131,6 @@ class Storage {
   static bool get notificationManualDisabled =>
       _get<bool>(_Keys.notificationManualDisabled) ?? false;
 
-  // App launch counter getters and setters
   static int get appLaunchCount => _get<int>(_Keys.appLaunchCount) ?? 0;
 
   static Future<void> setAppLaunchCount(int val) =>
@@ -148,36 +141,25 @@ class Storage {
     await setAppLaunchCount(currentCount + 1);
   }
 
-  static bool get isSecondLaunch => appLaunchCount == 2;
-
-  // Lưu thông tin người dùng vào SharedPreferences
   static Future<void> setUser(UserModel user) async {
-    final jsonUser = jsonEncode(user.toJson()); // Chuyển UserModel thành JSON
-    await _set(_Keys.user, jsonUser); // Lưu JSON vào SharedPreferences
+    final jsonUser = jsonEncode(user.toJson());
+    await _set(_Keys.user, jsonUser);
   }
 
-  // Truy xuất thông tin người dùng từ SharedPreferences
   static UserModel? get user {
-    final jsonString = _get<String>(
-      _Keys.user,
-    ); // Lấy JSON từ SharedPreferences
+    final jsonString = _get<String>(_Keys.user);
     if (jsonString == null) return null;
     try {
-      return UserModel.fromJson(
-        jsonDecode(jsonString),
-      ); // Chuyển JSON thành UserModel
+      return UserModel.fromJson(jsonDecode(jsonString));
     } catch (e) {
       return null;
     }
   }
 
   static Future<void> clearInfoUser() async {
-    // Xóa thông tin người dùng
     await _preferences.remove(_Keys.user);
 
-    // Xóa accessToken và refreshToken
     await _storage.delete(key: _Keys.accessToken);
-    await _storage.delete(key: _Keys.refreshToken);
   }
 
   static bool get isLoggedIn => user != null;
@@ -186,24 +168,35 @@ class Storage {
 
   static Future<void> setDeviceName(String? val) => _set(_Keys.deviceName, val);
 
-  // Truy xuất thông tin người dùng mặc định từ SharedPreferences
   static UserModel? get userDefault {
-    final jsonString = _get<String>(
-      _Keys.userDefault,
-    ); // Lấy JSON từ SharedPreferences
+    final jsonString = _get<String>(_Keys.userDefault);
     if (jsonString == null) return null;
     try {
-      return UserModel.fromJson(
-        jsonDecode(jsonString),
-      ); // Chuyển JSON thành UserModel
+      return UserModel.fromJson(jsonDecode(jsonString));
     } catch (e) {
       return null;
     }
   }
 
-  // Lưu thông tin người dùng mặc định vào SharedPreferences
   static Future<void> setUserDefault(UserModel user) async {
-    final jsonUser = jsonEncode(user.toJson()); // Chuyển UserModel thành JSON
-    await _set(_Keys.userDefault, jsonUser); // Lưu JSON vào SharedPreferences
+    final jsonUser = jsonEncode(user.toJson());
+    await _set(_Keys.userDefault, jsonUser);
   }
+
+  static String get reporterId {
+    final saved = _get<String>(_Keys.reporterId);
+    if (saved != null) return saved;
+    final id = const Uuid().v4();
+    _set(_Keys.reporterId, id);
+    return id;
+  }
+
+  static String? get myTickets => _get<String>(_Keys.myTickets);
+
+  static Future<void> setMyTickets(String? json) => _set(_Keys.myTickets, json);
+
+  static String? get reportDraft => _get<String>(_Keys.reportDraft);
+
+  static Future<void> setReportDraft(String? json) =>
+      _set(_Keys.reportDraft, json);
 }

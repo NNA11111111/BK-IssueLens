@@ -1,0 +1,49 @@
+.code.code {
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.listTitle {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.emptyTitle {
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.check {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--blue-light);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.issue {
+  display: flex;
+  gap: 14px;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--blue-light);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -10,8 +10,6 @@ import 'package:talker_flutter/talker_flutter.dart';
 import '../../../common/constants/constants.dart';
 import '../../language/generated/l10n.dart';
 import '../../../data/interceptors/error_interceptor.dart';
-import '../../../data/interceptors/auth_interceptor.dart';
-import '../../../data/interceptors/curl_logger_interceptor.dart';
 import 'api_error.dart';
 
 import '../../language/lang_repository_interface.dart';
@@ -26,28 +24,21 @@ abstract class ApiModule {
       Dio(
           BaseOptions(
             baseUrl: url,
-            headers: {
-              'accept': '*/*', // Chấp nhận tất cả các kiểu phản hồi từ server
-              'Content-Type':
-                  'application/json', // Đặt định dạng dữ liệu là JSON
-            },
+            headers: {'accept': '*/*', 'Content-Type': 'application/json'},
+            connectTimeout: const Duration(seconds: 10),
+            sendTimeout: const Duration(seconds: 60),
+            receiveTimeout: const Duration(seconds: 30),
           ),
         )
         ..interceptors.addAll([
-          AuthInterceptor(),
-          CurlLoggerInterceptor(), // Log as cURL command
           TalkerDioLogger(
             talker: talker,
             settings: TalkerDioLoggerSettings(
               responsePen: AnsiPen()..blue(),
-              // All http responses enabled for console logging
-              printResponseData: true,
-              // All http requests disabled for console logging
-              printRequestData: true,
-              // Response logs including http - headers
+              printResponseData: false,
+              printRequestData: false,
               printResponseHeaders: false,
-              // Request logs without http - headers
-              printRequestHeaders: true,
+              printRequestHeaders: false,
             ),
           ),
           ErrorInterceptor(),
@@ -124,7 +115,7 @@ extension DioExceptionX on DioException {
             responseMessage = data['message'];
           }
         } catch (e) {
-          // Nếu không thể giải mã chuỗi JSON, giữ nguyên responseMessage là null
+          responseMessage = null;
         }
       }
 

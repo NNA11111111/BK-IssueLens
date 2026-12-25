@@ -1,0 +1,51 @@
+.step {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 26px;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 12.5px;
+  width: 3px;
+  background: var(--border);
+}
+
+.done:not(:last-child)::before {
+  background: var(--blue);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--border-strong);
+  background: #fff;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.done .dot {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.current .dot {
+  border-color: var(--ink);
+  background: var(--yellow);
+}
+
+.upcoming strong {
+  color: var(--muted);
+}

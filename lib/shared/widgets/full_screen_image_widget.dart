@@ -28,7 +28,6 @@ class FullScreenImage extends StatefulWidget {
 class _FullScreenImageState extends State<FullScreenImage> {
   bool isLandscape = false;
 
-  // Kiểm tra và yêu cầu quyền truy cập vào thư viện ảnh
   Future<void> _requestPermission() async {
     var status = await Permission.photos.request();
     if (!status.isGranted) {
@@ -36,13 +35,11 @@ class _FullScreenImageState extends State<FullScreenImage> {
     }
   }
 
-  // Hàm tải và lưu ảnh vào thư viện ảnh của điện thoại
   Future<void> _downloadAndSaveImage(BuildContext context) async {
     await _requestPermission();
 
     try {
       if (widget.isNetworkImage) {
-        // Download from network
         Dio dio = Dio();
         Response response = await dio.get(
           widget.imageUrl,
@@ -52,7 +49,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
         Uint8List imageBytes = Uint8List.fromList(response.data as List<int>);
         await _saveImage(imageBytes);
       } else if (widget.imageFile != null) {
-        // Save from local file
         Uint8List imageBytes = await widget.imageFile!.readAsBytes();
         await _saveImage(imageBytes);
       }
@@ -61,7 +57,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
     }
   }
 
-  // Save image to gallery
   Future<void> _saveImage(Uint8List imageBytes) async {
     String filename = 'image_${DateTime.now().millisecondsSinceEpoch}.jpg';
     await PhotoManager.editor.saveImage(imageBytes, filename: filename);
@@ -69,7 +64,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
     DialogService.toast('Image saved to gallery');
   }
 
-  // Chuyển đổi giữa chế độ ngang và dọc
   void _toggleOrientation() {
     if (isLandscape) {
       SystemChrome.setPreferredOrientations([
@@ -90,7 +84,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
 
   @override
   void dispose() {
-    // Khôi phục hướng màn hình khi thoát khỏi màn hình
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,

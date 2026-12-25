@@ -1,0 +1,49 @@
+.toolbar {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar a,
+.toolbar button {
+  width: auto;
+  padding: 0 24px;
+}
+
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 24px;
+  padding: 44px 40px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+  align-content: space-between;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    height: 296mm;
+    margin: 0;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

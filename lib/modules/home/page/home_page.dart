@@ -1,8 +1,8 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:auto_route/auto_route.dart';
 
-import '../../../shared/widgets/app_text.dart';
+import '../../../core/locators/locator.dart';
 import '../cubit/home_cubit.dart';
 import 'home_body.dart';
 
@@ -12,14 +12,9 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const AppText('Home Page'),
-      ),
-      body: BlocProvider(
-        create: (context) => HomeCubit(),
-        child: const HomeBody(),
-      ),
+    return BlocProvider(
+      create: (context) => HomeCubit(roomRepository),
+      child: const HomeBody(),
     );
   }
 }
