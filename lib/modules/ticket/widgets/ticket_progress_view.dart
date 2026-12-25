@@ -8,6 +8,7 @@ import '../../../core/app/app_navigation.dart';
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
 import '../../../core/services/dialog/dialog_service.dart';
+import '../../../core/services/notification/ticket_watch.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_cards.dart';
@@ -26,7 +27,7 @@ class TicketProgressView extends StatelessWidget {
   Future<void> _toggleNotify(BuildContext context) async {
     final cubit = context.read<TicketCubit>();
     if (ticket.notify) return cubit.setNotify(false);
-    if (await notificationService.requestPermission()) {
+    if (await notificationService.startWatching()) {
       await cubit.setNotify(true);
     } else {
       await DialogService.toast(
@@ -82,21 +83,30 @@ class TicketProgressView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  Text('Báo cho tôi khi sửa xong', style: sectionTitleStyle),
                   Text(
-                    'Máy hiện thông báo khi phiếu được đóng. Hoặc lưu đường dẫn '
-                    'để xem lại.',
+                    TicketWatch.supported
+                        ? 'Báo cho tôi khi sửa xong'
+                        : 'Xem lại phiếu này',
+                    style: sectionTitleStyle,
+                  ),
+                  Text(
+                    TicketWatch.supported
+                        ? 'Máy hiện thông báo sau khi phiếu được đóng, thường '
+                              'trong 15 đến 30 phút. Hoặc lưu đường dẫn để xem '
+                              'lại.'
+                        : 'Lưu đường dẫn để mở lại phiếu bất cứ lúc nào.',
                     style: mutedStyle(14),
                   ),
                 ],
               ),
-              SecondaryButton(
-                ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
-                minHeight: 50,
-                filled: !ticket.notify,
-                selected: ticket.notify,
-                onPressed: () => _toggleNotify(context),
-              ),
+              if (TicketWatch.supported)
+                SecondaryButton(
+                  ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
+                  minHeight: 50,
+                  filled: !ticket.notify,
+                  selected: ticket.notify,
+                  onPressed: () => _toggleNotify(context),
+                ),
               CopyButton(
                 label: 'Sao chép đường dẫn',
                 borderColor: ColorName.inputBorder,

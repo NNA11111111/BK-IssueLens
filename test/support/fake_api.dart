@@ -130,12 +130,14 @@ class FakeApi implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     if (!online) throw const SocketException('offline');
+    await requestStream?.drain<void>();
     final path = options.uri.pathSegments;
     if (path.last.endsWith('photo')) {
       return ResponseBody.fromBytes(base64Decode(_pixel), 200);
     }
     final signedIn =
-        session != null && options.headers['Authorization'] == 'Bearer $session';
+        session != null &&
+        options.headers['Authorization'] == 'Bearer $session';
     final (status, body) = path.first == 'admin' && !signedIn
         ? _error(401, 'Bạn cần đăng nhập.')
         : _answer(options.method, path, options.data);

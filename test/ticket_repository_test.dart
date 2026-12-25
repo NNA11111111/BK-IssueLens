@@ -91,6 +91,22 @@ void main() {
     expect(tickets.all, isEmpty);
   });
 
+  test('chỉ báo sửa xong một lần, đúng phiếu đã bật thông báo', () async {
+    final tickets = await newTickets();
+    final sent = await tickets.submit(fire);
+    await tickets.load('E201-0145');
+    await tickets.setNotify('E201-0145', true);
+    expect(await tickets.newlyRepaired(), isEmpty);
+    expect(tickets.isWatching, isTrue);
+
+    api.ticket(sent.code)['status'] = 'done';
+    api.ticket('E201-0145')['status'] = 'done';
+    final reopened = TicketRepository(apiClient, photoService);
+    expect((await reopened.newlyRepaired()).map((t) => t.code), ['E201-0145']);
+    expect(await reopened.newlyRepaired(), isEmpty);
+    expect(reopened.isWatching, isFalse);
+  });
+
   test('mở lại rồi hoàn tác; phiếu đóng lần nữa thì hỏi lại từ đầu', () async {
     final tickets = await newTickets();
     const code = 'B305-0098';

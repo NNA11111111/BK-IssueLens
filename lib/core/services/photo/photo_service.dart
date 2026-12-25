@@ -106,7 +106,11 @@ class PhotoService {
   Future<void> delete(String name) => _deleteFile(file(name));
 
   Future<void> _deleteFile(File f) async {
-    if (await f.exists()) await f.delete();
+    try {
+      if (await f.exists()) await f.delete();
+    } on FileSystemException catch (error) {
+      logger.e('Cannot delete photo: $error');
+    }
   }
 
   Future<ui.Image> _decode(File source) async {

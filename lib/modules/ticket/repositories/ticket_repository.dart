@@ -93,8 +93,21 @@ class TicketRepository {
   Future<void> refreshMine() async {
     await Future.wait([
       for (final t in all)
-        if (t.mine) load(t.code).then((_) {}, onError: (_) {}),
+        if (t.mine || _watched(t)) load(t.code).then((_) {}, onError: (_) {}),
     ]);
+  }
+
+  static bool _watched(TicketModel t) => t.notify && t.status.isOpen;
+
+  bool get isWatching => all.any(_watched);
+
+  Future<List<TicketModel>> newlyRepaired() async {
+    final watched = {for (final t in all.where(_watched)) t.code};
+    await refreshMine();
+    return [
+      for (final t in all)
+        if (watched.contains(t.code) && t.status == TicketStatus.done) t,
+    ];
   }
 
   Future<void> replaceOpenInRoom(
@@ -201,7 +214,7 @@ class TicketRepository {
     await Storage.setMyTickets(
       jsonEncode([
         for (final t in tickets)
-          if (t.mine) t.toJson(),
+          if (t.mine || _watched(t)) t.toJson(),
       ]),
     );
   }

@@ -87,6 +87,7 @@ class SplashCubit extends Cubit<SplashState> {
   void _moveToApp(BuildContext context, PageRouteInfo route) {
     context.router.replace(route);
     _timer?.cancel();
+    notificationService.openLaunchTicket();
   }
 
   Future<void> _createUserDefault() async {

@@ -17,6 +17,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 import 'core/locators/di/getit_utils.dart';
 import 'core/locators/locator.dart';
+import 'core/services/notification/ticket_watch.dart';
 import 'data/local/shared_prefs/storage.dart';
 import 'shared/widgets/app_text.dart';
 import 'core/services/switch_theme/switch_theme_cubit.dart';
@@ -41,6 +42,8 @@ class Initializer {
         await GetItUtils.setup();
 
         await photoService.setup();
+
+        await TicketWatch.setup();
 
         await _setupErrorHooks(talker);
 
