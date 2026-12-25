@@ -10,6 +10,13 @@ Web Next.js cho sinh viên chưa cài app và cho cán bộ Phòng Cơ sở vậ
 | `/p/E201-0147/da-gui` | Đã gửi phiếu |
 | `/p/E201-0147` | Theo dõi phiếu |
 | `/du-lieu` | Dữ liệu của bạn được dùng thế nào |
+| `/can-bo/dang-nhap` | Cán bộ đăng nhập |
+| `/can-bo` | Hàng đợi: xếp mức, giao tổ, bỏ phiếu |
+| `/can-bo/diem-nong` | Điểm nóng, thời gian sửa, vật tư, xuất Excel |
+| `/can-bo/phong` | Phòng, công tắc gửi ảnh cho AI, xem tem |
+| `/can-bo/in-tem` | Tờ A4 in 6 tem QR |
+
+Tài khoản cán bộ tạo ở repo `BE_BK-IssueLens`. Mã QR lấy đúng địa chỉ đang mở trên trình duyệt, nên phải mở trang bằng tên miền thật rồi mới in tem.
 
 ## Chạy trên máy
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon, icons } from "@/app/ui/icon";
+import { Icon, icons } from "@/app/ui/icons";
 import { MessagePage } from "@/app/ui/message-page";
 import ui from "@/app/ui/ui.module.css";
 import { api, ApiError, type Room, type Ticket, useApi } from "@/lib/api";

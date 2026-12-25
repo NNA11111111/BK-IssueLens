@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, icons } from "./icon";
+import { Icon, icons } from "./icons";
 import ui from "./ui.module.css";
 
 export function HeroHeader({

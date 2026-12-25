@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CopyButton } from "@/app/ui/copy-button";
 import { HeroHeader } from "@/app/ui/headers";
-import { Icon, icons } from "@/app/ui/icon";
+import { Icon, icons } from "@/app/ui/icons";
 import { MessagePage } from "@/app/ui/message-page";
 import ui from "@/app/ui/ui.module.css";
 import { type Ticket, useApi } from "@/lib/api";

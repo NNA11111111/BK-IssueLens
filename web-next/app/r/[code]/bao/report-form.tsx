@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CompactHeader } from "@/app/ui/headers";
-import { Icon } from "@/app/ui/icon";
+import { Icon } from "@/app/ui/icons";
 import { MessagePage } from "@/app/ui/message-page";
 import ui from "@/app/ui/ui.module.css";
 import { api, ApiError, type Room, type Ticket, useApi } from "@/lib/api";
