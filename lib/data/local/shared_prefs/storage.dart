@@ -141,8 +141,6 @@ class Storage {
     await setAppLaunchCount(currentCount + 1);
   }
 
-  static bool get isSecondLaunch => appLaunchCount == 2;
-
   static Future<void> setUser(UserModel user) async {
     final jsonUser = jsonEncode(user.toJson());
     await _set(_Keys.user, jsonUser);
