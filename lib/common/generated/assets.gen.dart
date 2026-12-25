@@ -78,8 +78,32 @@ class $AssetsImagesGen {
   AssetGenImage get logoApp =>
       const AssetGenImage('assets/images/logo_app.png');
 
+  /// File path: assets/images/photo_lamp_flicker.svg
+  SvgGenImage get photoLampFlicker =>
+      const SvgGenImage('assets/images/photo_lamp_flicker.svg');
+
+  /// File path: assets/images/photo_lamp_off.svg
+  SvgGenImage get photoLampOff =>
+      const SvgGenImage('assets/images/photo_lamp_off.svg');
+
+  /// File path: assets/images/photo_lamp_on.svg
+  SvgGenImage get photoLampOn =>
+      const SvgGenImage('assets/images/photo_lamp_on.svg');
+
+  /// File path: assets/images/photo_outlet_loose.svg
+  SvgGenImage get photoOutletLoose =>
+      const SvgGenImage('assets/images/photo_outlet_loose.svg');
+
   /// List of all assets
-  List<AssetGenImage> get values => [appIcon, imgCameraFrame, logoApp];
+  List<dynamic> get values => [
+    appIcon,
+    imgCameraFrame,
+    logoApp,
+    photoLampFlicker,
+    photoLampOff,
+    photoLampOn,
+    photoOutletLoose,
+  ];
 }
 
 class $AssetsLottiesGen {
@@ -112,12 +136,14 @@ class $AssetsLottiesGen {
   ];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
+  static const String aEnv = '.env';
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsLottiesGen lotties = $AssetsLottiesGen();
+
+  /// List of all assets
+  static List<String> get values => [aEnv];
 }
 
 class AssetGenImage {

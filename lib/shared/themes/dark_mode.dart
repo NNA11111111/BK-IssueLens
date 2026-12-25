@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../common/generated/colors.gen.dart';
+import '../../common/generated/fonts.gen.dart';
 
 ThemeData darkMode = ThemeData(
   useMaterial3: true,
+  fontFamily: FontFamily.beVietnamPro,
   brightness: Brightness.dark,
 
   // ColorScheme cho Dark Mode
   colorScheme: ColorScheme.dark(
     // === Primary Colors ===
-    primary: ColorName.primary, // #14B8A6 - Màu chính
+    primary: ColorName.primary, // #0A62A8 - Màu chính
     onPrimary: ColorName.onPrimary, // #FFFFFF - Chữ trên primary
     primaryContainer: ColorName.primary300Dark, // #5EEAD4 - Container primary
     // === Secondary Colors ===
-    secondary: ColorName.secondary, // #A78BFA - Màu thứ cấp
-    onSecondary: ColorName.onPrimary, // #FFFFFF - Chữ trên secondary
+    secondary: ColorName.secondary, // #FFC72C - Màu thứ cấp
+    onSecondary: ColorName.ink, // #10263B - Chữ trên secondary
     secondaryContainer: ColorName.basicDark,
     tertiaryContainer: ColorName.basicLight,
 
@@ -29,7 +31,7 @@ ThemeData darkMode = ThemeData(
     // Nếu cần background riêng, set trong scaffoldBackgroundColor
 
     // === Error ===
-    error: ColorName.error, // #EF4444
+    error: ColorName.error, // #C21F1A
     onError: ColorName.onPrimary, // #FFFFFF
     // === Outline (Border/Divider) ===
     outline: ColorName.borderDark, // #16302D
@@ -43,6 +45,7 @@ ThemeData darkMode = ThemeData(
 
   // TextTheme - dùng màu từ colors.xml
   textTheme: ThemeData.dark().textTheme.apply(
+    fontFamily: FontFamily.beVietnamPro,
     bodyColor: ColorName.textBodyDark, // #CDE7E3 - Body text
     displayColor: ColorName.inkDark, // #EAF6F3 - Tiêu đề
   ),

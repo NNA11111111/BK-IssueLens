@@ -1,51 +1,41 @@
-// ignore_for_file: library_private_types_in_public_api
-
 import 'package:flutter/material.dart';
-import '/common/extensions/context_x.dart';
 
-import '../../../common/generated/assets.gen.dart';
+import '../../../common/constants/constants.dart';
+import '../../../common/generated/colors.gen.dart';
+import '../../../shared/themes/app_text_style.dart';
 
-class SplashPlaceHolder extends StatefulWidget {
+class SplashPlaceHolder extends StatelessWidget {
   const SplashPlaceHolder({super.key});
-
-  @override
-  _SplashPlaceHolderState createState() => _SplashPlaceHolderState();
-}
-
-class _SplashPlaceHolderState extends State<SplashPlaceHolder>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _controller = AnimationController(
-      duration: const Duration(seconds: 2),
-      vsync: this,
-    )..repeat(reverse: true); // Lặp lại liên tục và đảo ngược
-
-    _scaleAnimation = Tween<double>(
-      begin: 0.9,
-      end: 1.1,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.colorScheme.surface,
+      backgroundColor: ColorName.primary,
       body: Center(
-        child: ScaleTransition(
-          scale: _scaleAnimation,
-          child: Assets.images.logoApp.image(height: 300, width: 300),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppConstants.nameApp,
+              style: ts(
+                38,
+                weight: FontWeight.w800,
+                height: 1.1,
+                spacing: -1,
+                color: Colors.white,
+              ),
+            ),
+            Container(
+              width: 72,
+              height: 8,
+              margin: const EdgeInsets.symmetric(vertical: 16),
+              color: ColorName.secondary,
+            ),
+            Text(
+              'ĐH Bách khoa Đà Nẵng',
+              style: ts(16, weight: FontWeight.w500, color: Colors.white),
+            ),
+          ],
         ),
       ),
     );
