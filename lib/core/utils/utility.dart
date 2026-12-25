@@ -10,16 +10,14 @@ class Utility {
     try {
       final id = await MobileDeviceIdentifier().getDeviceId();
       if (id != null && id.isNotEmpty) {
-        return id; // MediaDrm (Android) / Keychain (iOS)
+        return id;
       }
     } catch (_) {
-      /* thiết bị không hỗ trợ DRM, emulator, v.v. */
 
       var local = Uuid().v4();
       return local;
     }
 
-    // Fallback if getDeviceId() returns null or empty
     return Uuid().v4();
   }
 

@@ -139,7 +139,6 @@ class Storage {
   static bool get notificationManualDisabled =>
       _get<bool>(_Keys.notificationManualDisabled) ?? false;
 
-  // App launch counter getters and setters
   static int get appLaunchCount => _get<int>(_Keys.appLaunchCount) ?? 0;
 
   static Future<void> setAppLaunchCount(int val) =>
@@ -152,32 +151,24 @@ class Storage {
 
   static bool get isSecondLaunch => appLaunchCount == 2;
 
-  // Lưu thông tin người dùng vào SharedPreferences
   static Future<void> setUser(UserModel user) async {
-    final jsonUser = jsonEncode(user.toJson()); // Chuyển UserModel thành JSON
-    await _set(_Keys.user, jsonUser); // Lưu JSON vào SharedPreferences
+    final jsonUser = jsonEncode(user.toJson());
+    await _set(_Keys.user, jsonUser);
   }
 
-  // Truy xuất thông tin người dùng từ SharedPreferences
   static UserModel? get user {
-    final jsonString = _get<String>(
-      _Keys.user,
-    ); // Lấy JSON từ SharedPreferences
+    final jsonString = _get<String>(_Keys.user);
     if (jsonString == null) return null;
     try {
-      return UserModel.fromJson(
-        jsonDecode(jsonString),
-      ); // Chuyển JSON thành UserModel
+      return UserModel.fromJson(jsonDecode(jsonString));
     } catch (e) {
       return null;
     }
   }
 
   static Future<void> clearInfoUser() async {
-    // Xóa thông tin người dùng
     await _preferences.remove(_Keys.user);
 
-    // Xóa accessToken và refreshToken
     await _storage.delete(key: _Keys.accessToken);
     await _storage.delete(key: _Keys.refreshToken);
   }
@@ -188,33 +179,25 @@ class Storage {
 
   static Future<void> setDeviceName(String? val) => _set(_Keys.deviceName, val);
 
-  // Truy xuất thông tin người dùng mặc định từ SharedPreferences
   static UserModel? get userDefault {
-    final jsonString = _get<String>(
-      _Keys.userDefault,
-    ); // Lấy JSON từ SharedPreferences
+    final jsonString = _get<String>(_Keys.userDefault);
     if (jsonString == null) return null;
     try {
-      return UserModel.fromJson(
-        jsonDecode(jsonString),
-      ); // Chuyển JSON thành UserModel
+      return UserModel.fromJson(jsonDecode(jsonString));
     } catch (e) {
       return null;
     }
   }
 
-  // Lưu thông tin người dùng mặc định vào SharedPreferences
   static Future<void> setUserDefault(UserModel user) async {
-    final jsonUser = jsonEncode(user.toJson()); // Chuyển UserModel thành JSON
-    await _set(_Keys.userDefault, jsonUser); // Lưu JSON vào SharedPreferences
+    final jsonUser = jsonEncode(user.toJson());
+    await _set(_Keys.userDefault, jsonUser);
   }
 
-  // Phiếu báo hỏng lưu trên máy (JSON)
   static String? get tickets => _get<String>(_Keys.tickets);
 
   static Future<void> setTickets(String? json) => _set(_Keys.tickets, json);
 
-  // Phiếu chưa gửi được vì mất mạng (JSON)
   static String? get reportDraft => _get<String>(_Keys.reportDraft);
 
   static Future<void> setReportDraft(String? json) =>

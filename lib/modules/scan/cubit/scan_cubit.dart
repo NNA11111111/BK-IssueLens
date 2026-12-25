@@ -30,22 +30,18 @@ class ScanCubit extends Cubit<ScanState> with CancelableBaseBloc<ScanState> {
     );
   }
 
-  /// Trả về false nếu vẫn chưa có quyền.
   Future<bool> openCamera() async {
     final granted = await askPermission();
     emit(granted ? const ScanState.scanning() : const ScanState.blocked());
     return granted;
   }
 
-  /// Quay lại app từ cài đặt: có quyền rồi thì mở camera luôn.
   Future<void> recheck() async {
     if (state is ScanBlocked && await hasPermission()) {
       emit(const ScanState.scanning());
     }
   }
 
-  /// Nhận các mã thấy trong cùng một khung hình. Có tem của phòng thì ưu tiên,
-  /// dù bên cạnh có poster mang mã khác.
   void onCodes(List<String> codes) {
     if (state is! ScanScanning || codes.isEmpty) return;
     for (final raw in codes) {

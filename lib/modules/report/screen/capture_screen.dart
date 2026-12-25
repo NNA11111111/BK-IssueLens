@@ -36,9 +36,6 @@ enum CapturePurpose {
 
 enum _Stage { starting, live, processing, review, blocked, unavailable }
 
-/// Chụp ảnh, che mặt ngay trên máy rồi trả về [PhotoDraft].
-///
-/// Chụp chỗ hỏng có thêm bước xem lại; chụp sau khi sửa thì trả ảnh về luôn.
 @RoutePage()
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key, required this.purpose});
@@ -56,7 +53,6 @@ class _CaptureScreenState extends State<CaptureScreen> {
   bool _torch = false;
   bool _opening = false;
 
-  /// Ảnh chụp trong trang này. Rời trang mà không dùng thì xoá.
   PhotoDraft? _photo;
 
   @override
@@ -93,7 +89,6 @@ class _CaptureScreenState extends State<CaptureScreen> {
     camera.dispose();
   }
 
-  /// Trả về false nếu chưa có quyền camera.
   Future<bool> _open({bool request = true}) async {
     if (_opening || _camera != null) return true;
     _opening = true;
@@ -181,7 +176,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   }
 
   void _finish(PhotoDraft photo) {
-    _photo = null; // Trang gọi giữ ảnh từ đây.
+    _photo = null;
     context.router.maybePop(photo);
   }
 
@@ -296,7 +291,6 @@ class _CameraPreviewArea extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.cover,
               child: SizedBox(
-                // Kích thước camera tính theo máy nằm ngang, app khoá màn dọc.
                 width: previewSize.height,
                 height: previewSize.width,
                 child: CameraPreview(camera),

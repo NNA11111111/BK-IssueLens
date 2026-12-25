@@ -15,8 +15,6 @@ class HomeCubit extends Cubit<HomeState> with CancelableBaseBloc<HomeState> {
 
   final RoomRepository _rooms;
 
-  /// Tìm phòng ngay khi đang gõ. Chưa đủ 4 ký tự thì chưa báo lỗi, trừ khi
-  /// người dùng bấm xong ([submitted]).
   void search(String input, {bool submitted = false}) {
     final code = RoomRepository.normalize(input);
     final room = _rooms.find(code);

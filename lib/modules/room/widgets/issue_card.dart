@@ -8,7 +8,6 @@ import '../../../shared/widgets/line_icon.dart';
 import '../../ticket/models/ticket_model.dart';
 import '../../ticket/models/ticket_text.dart';
 
-/// Một lỗi đang chờ sửa, kèm nút "Tôi cũng gặp".
 class IssueCard extends StatelessWidget {
   const IssueCard({
     super.key,
@@ -74,7 +73,6 @@ class IssueCard extends StatelessWidget {
             ),
           ],
         ),
-        // Phiếu của chính mình thì theo dõi, không tự xác nhận thêm.
         if (ticket.mine)
           SecondaryButton('Theo dõi phiếu của bạn', onPressed: onTrack)
         else

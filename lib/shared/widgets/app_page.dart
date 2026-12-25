@@ -6,10 +6,8 @@ import '../themes/app_text_style.dart';
 import 'app_buttons.dart';
 import 'line_icon.dart';
 
-/// Bề rộng tối đa của nội dung, để trang không bị kéo giãn trên máy tính bảng.
 const double kMaxContentWidth = 560;
 
-/// Giới hạn bề rộng và canh giữa nội dung.
 class ContentWidth extends StatelessWidget {
   const ContentWidth({super.key, required this.child});
 
@@ -28,8 +26,6 @@ class ContentWidth extends StatelessWidget {
   }
 }
 
-/// Khung chung của mọi trang: đầu trang xanh, nội dung cuộn, chân trang nằm
-/// sát đáy khi nội dung ngắn và trôi theo nội dung khi nội dung dài.
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
@@ -43,17 +39,14 @@ class AppPage extends StatelessWidget {
     this.crossAxisAlignment = CrossAxisAlignment.stretch,
   });
 
-  /// Đầu trang gọn, luôn đứng yên khi cuộn.
   final Widget? pinnedHeader;
 
-  /// Đầu trang lớn, cuộn cùng nội dung.
   final Widget? header;
   final List<Widget> children;
   final List<Widget> footer;
   final double gap;
   final double footerGap;
 
-  /// Đặt nội dung vào giữa khoảng trống (trang trống, trang xin quyền).
   final bool centered;
   final CrossAxisAlignment crossAxisAlignment;
 
@@ -77,7 +70,6 @@ class AppPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          // Cột rỗng mà có spacing thì Flutter tính chiều cao bị âm.
           spacing: footer.isEmpty ? 0 : footerGap,
           children: footer,
         ),
@@ -95,8 +87,6 @@ class AppPage extends StatelessWidget {
         body: Column(
           children: [
             ?pinnedHeader,
-            // Đầu trang lớn cuộn được, nền thanh trạng thái thì đứng yên để
-            // giờ và pin luôn đọc được.
             if (header != null)
               Container(
                 height: MediaQuery.paddingOf(context).top,
@@ -137,7 +127,6 @@ class AppPage extends StatelessWidget {
   }
 }
 
-/// Đầu trang gọn: nút quay lại, tiêu đề, phần phụ bên phải.
 class CompactHeader extends StatelessWidget {
   const CompactHeader({
     super.key,
@@ -200,7 +189,6 @@ class CompactHeader extends StatelessWidget {
   }
 }
 
-/// Đầu trang lớn: dòng nhỏ trên cùng, tiêu đề to, dòng mô tả.
 class HeroHeader extends StatelessWidget {
   const HeroHeader({
     super.key,

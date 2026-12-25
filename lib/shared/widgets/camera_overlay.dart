@@ -7,8 +7,6 @@ import 'app_buttons.dart';
 import 'app_page.dart';
 import 'line_icon.dart';
 
-/// Khung toàn màn hình cho các trang dùng camera: hình ở dưới, thanh tiêu đề
-/// mờ ở trên, bảng điều khiển ở đáy.
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
     super.key,
@@ -26,11 +24,9 @@ class CameraFrame extends StatelessWidget {
   final Widget panel;
   final VoidCallback onClose;
 
-  /// null thì không hiện nút đèn.
   final bool? torchOn;
   final VoidCallback? onTorch;
 
-  /// true: bảng dưới là tấm trắng bo góc; false: dải mờ trên hình.
   final bool sheet;
 
   @override
@@ -146,7 +142,6 @@ class _TorchButton extends StatelessWidget {
   }
 }
 
-/// Trang hướng dẫn bật lại quyền camera, dùng chung cho quét mã và chụp ảnh.
 class CameraBlockedView extends StatelessWidget {
   const CameraBlockedView({
     super.key,
@@ -160,7 +155,6 @@ class CameraBlockedView extends StatelessWidget {
 
   final String title;
 
-  /// Ví dụ: "quét mã", "chụp ảnh".
   final String purpose;
   final VoidCallback onBack;
   final VoidCallback onRetry;

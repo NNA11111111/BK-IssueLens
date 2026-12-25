@@ -3,7 +3,6 @@ import 'dart:ui';
 import '../../core/language/generated/l10n.dart';
 
 extension LocaleX on Locale {
-  // Trả về tên ngôn ngữ
   String get languageName {
     switch (languageCode) {
       case 'en':
@@ -73,7 +72,6 @@ extension LocaleX on Locale {
     }
   }
 
-  // Trả về mã ngôn ngữ để sử dụng với API
   String get apiKey {
     switch (languageCode) {
       case 'en':
@@ -139,15 +137,13 @@ extension LocaleX on Locale {
       case 'bg':
         return 'bg';
       default:
-        return 'en'; // Mặc định là tiếng Anh nếu không nhận diện được
+        return 'en';
     }
   }
 
-  // Lấy ra languageCode và scriptCode, kết hợp thành dạng languageCode_scriptCode hoặc chỉ languageCode nếu scriptCode = null
   String get fullLanguageCode =>
       [languageCode, scriptCode].where((element) => element != null).join('_');
 
-  // So sánh hai Locale, kiểm tra xem chúng có giống nhau không
   bool isEqualTo(Locale compare) {
     if (this == compare) {
       return true;
@@ -163,24 +159,20 @@ extension LocaleX on Locale {
     return false;
   }
 
-  // Lấy danh sách các Locale được hỗ trợ (tiếng Anh và tiếng Việt)
   static List<Locale> get supportedLocales =>
       List<Locale>.from(S.delegate.supportedLocales)
         ..sort((l, r) {
           return l.languageCode.compareTo(r.languageCode);
         });
 
-  // Định nghĩa ngôn ngữ mặc định nếu không có Locale được chọn (fallback là tiếng Việt)
   static Locale get fallbackLocale => const Locale('vi');
 }
 
 extension StringLocale on String {
-  // Chuyển đổi chuỗi thành Locale (hỗ trợ tất cả ngôn ngữ)
   Locale get toLocale {
     final components = split('_');
     if (components.isNotEmpty) {
       final locale = Locale(components[0]);
-      // Kiểm tra xem locale có được hỗ trợ không
       if (S.delegate.isSupported(locale)) {
         return locale;
       } else {

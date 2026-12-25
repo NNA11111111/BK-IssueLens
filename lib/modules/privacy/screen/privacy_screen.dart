@@ -5,12 +5,10 @@ import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_page.dart';
 
-/// Dữ liệu của bạn được dùng thế nào.
 @RoutePage()
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
-  // Hai mục có ngoặc vuông là chỗ thiết kế để trống, chờ Nhà trường cung cấp.
   static const _items = [
     (
       'Chúng tôi lưu gì',

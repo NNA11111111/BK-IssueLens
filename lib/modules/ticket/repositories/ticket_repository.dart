@@ -12,17 +12,10 @@ import '../models/report_draft.dart';
 import '../models/ticket_model.dart';
 import 'ticket_seed.dart';
 
-/// Máy đang mất mạng nên chưa gửi được phiếu.
 class NoNetworkException implements Exception {
   const NoNetworkException();
 }
 
-/// Nguồn dữ liệu phiếu, dùng chung cho người báo và kỹ thuật viên.
-///
-/// Dự án chưa có API cho phiếu nên dữ liệu lưu trên máy, lần đầu mở app có sẵn
-/// phiếu mẫu. Phần việc của cán bộ điều phối (thuộc bản Web) được làm thay
-/// trong [submit]: phiếu mới được xếp mức và giao thẳng cho tổ phụ trách.
-/// Khi có API chỉ cần thay phần thân của lớp này.
 @lazySingleton
 class TicketRepository {
   TicketRepository() {
@@ -42,7 +35,6 @@ class TicketRepository {
     return result.any((r) => r != ConnectivityResult.none);
   }
 
-  /// Phát danh sách hiện tại ngay khi lắng nghe, rồi phát lại mỗi khi đổi.
   Stream<List<TicketModel>> watch() => _subject.stream;
 
   List<TicketModel> get all => _subject.value;
@@ -55,7 +47,6 @@ class TicketRepository {
     return null;
   }
 
-  /// Lỗi chưa sửa xong của một phòng, việc gấp và mới lên trước.
   static List<TicketModel> openInRoom(List<TicketModel> all, String roomCode) {
     return all.where((t) => t.roomCode == roomCode && t.status.isOpen).toList()
       ..sort((a, b) {
@@ -66,7 +57,6 @@ class TicketRepository {
       });
   }
 
-  /// Phiếu còn mở có cùng thiết bị và triệu chứng trong phòng.
   TicketModel? findDuplicate(
     String roomCode,
     DeviceType device,
@@ -78,14 +68,12 @@ class TicketRepository {
     return null;
   }
 
-  /// Gửi phiếu mới. Ném [NoNetworkException] khi máy mất mạng.
   Future<TicketModel> submit(ReportDraft draft) async {
     final symptom = draft.device.symptom(draft.symptom);
     if (symptom == null) throw ArgumentError.value(draft.symptom, 'symptom');
     if (!await isOnline()) throw const NoNetworkException();
 
     final time = now();
-    // Nước rò gần ổ điện là việc của Tổ Điện dù nhóm Nước chưa có tổ.
     final team = symptom.danger != null ? 'Điện' : draft.device.team;
     final ticket = TicketModel(
       code: '${draft.roomCode}-${_nextNumber()}',
@@ -109,7 +97,6 @@ class TicketRepository {
     return ticket;
   }
 
-  /// Số phiếu tăng dần trên toàn trường.
   String _nextNumber() {
     final last = all
         .map((t) => int.tryParse(t.code.split('-').last) ?? 0)
@@ -131,7 +118,6 @@ class TicketRepository {
   Future<void> verify(String code) =>
       _update(code, (t) => t.copyWith(verified: true));
 
-  /// "Vẫn còn lỗi": phiếu quay về đầu hàng đợi của tổ đã sửa.
   Future<void> reopen(String code) => _update(
     code,
     (t) => t.copyWith(status: TicketStatus.assigned, reopened: true),
@@ -143,8 +129,6 @@ class TicketRepository {
         ? t.copyWith(status: TicketStatus.done, reopened: false)
         : t,
   );
-
-  // ===== Kỹ thuật viên =====
 
   Future<void> start(String code) => _update(
     code,
@@ -160,7 +144,6 @@ class TicketRepository {
     (t) => t.copyWith(status: TicketStatus.paused, pauseReason: reason),
   );
 
-  /// Trả phiếu về cho cán bộ điều phối chuyển tổ khác.
   Future<void> giveBack(String code) => _update(
     code,
     (t) => t.copyWith(
@@ -193,9 +176,6 @@ class TicketRepository {
     return find(code);
   }
 
-  // ===== Phiếu chưa gửi =====
-
-  /// Phiếu đang giữ của phòng [roomCode], nếu có.
   ReportDraft? heldDraft(String roomCode) {
     final json = Storage.reportDraft;
     if (json == null) return null;
@@ -214,8 +194,6 @@ class TicketRepository {
 
   Future<void> clearDraft() => Storage.setReportDraft(null);
 
-  // ===== Lưu trữ =====
-
   List<TicketModel> _load() {
     final json = Storage.tickets;
     if (json != null) {
@@ -223,9 +201,7 @@ class TicketRepository {
         return (jsonDecode(json) as List)
             .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (_) {
-        // Dữ liệu hỏng hoặc khác phiên bản: dùng lại phiếu mẫu.
-      }
+      } catch (_) {}
     }
     return seedTickets(DateTime.now());
   }

@@ -13,7 +13,6 @@ import '../../ticket/repositories/ticket_repository.dart';
 part 'jobs_state.dart';
 part 'jobs_cubit.freezed.dart';
 
-/// Việc của tổ. Dùng chung cho ba trang: danh sách, chi tiết, đóng phiếu.
 @lazySingleton
 class JobsCubit extends Cubit<JobsState> {
   JobsCubit(this._tickets, this._notifications) : super(const JobsState()) {
@@ -23,7 +22,6 @@ class JobsCubit extends Cubit<JobsState> {
   final TicketRepository _tickets;
   final NotificationService _notifications;
 
-  /// Tài khoản kỹ thuật viên mang tên tổ: "Tổ Điện" thì tổ là "Điện".
   String get team =>
       (Storage.user?.displayName ?? '').replaceFirst(RegExp('^Tổ '), '');
 
@@ -31,7 +29,6 @@ class JobsCubit extends Cubit<JobsState> {
     state.copyWith(jobs: _tickets.all.where((t) => t.team == team).toList()),
   );
 
-  /// Gọi khi vừa đăng nhập hoặc mở trang danh sách.
   void open() {
     emit(const JobsState());
     _refresh();
@@ -41,7 +38,6 @@ class JobsCubit extends Cubit<JobsState> {
 
   void clearMessage() => emit(state.copyWith(message: null));
 
-  /// Nhận việc hoặc sửa tiếp.
   Future<void> start(String code) async {
     await _tickets.start(code);
     emit(state.copyWith(tab: JobTab.doing));

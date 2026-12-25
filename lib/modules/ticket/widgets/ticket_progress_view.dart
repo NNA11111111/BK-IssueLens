@@ -18,7 +18,6 @@ import '../models/ticket_model.dart';
 import '../models/ticket_text.dart';
 import 'ticket_timeline.dart';
 
-/// Phiếu chưa sửa xong: các bước xử lý và nút nhận thông báo.
 class TicketProgressView extends StatelessWidget {
   const TicketProgressView({super.key, required this.ticket});
 

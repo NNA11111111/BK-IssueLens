@@ -24,10 +24,8 @@ class SignInCubit extends Cubit<SignInState>
 
     final loginRequest = LoginRequest(email: username, password: password);
 
-    // Gọi AuthService để thực hiện đăng nhập với đối tượng LoginRequest
     final response = await authRepository.login(request: loginRequest);
 
-    // Xử lý kết quả của AuthService
     await response.fold(
       (success) async {
         await authRepository.saveToken(
@@ -57,7 +55,6 @@ class SignInCubit extends Cubit<SignInState>
     );
   }
 
-  /// Chưa có API: chỉ nhận tài khoản dùng thử khai báo trong .env.
   Future<void> _signInDemo(String email, String password) async {
     final isValid =
         AppConstants.demoTechPassword.isNotEmpty &&

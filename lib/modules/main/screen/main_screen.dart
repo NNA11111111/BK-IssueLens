@@ -5,8 +5,6 @@ import '../../../core/app/app_router.dart';
 import '../../../core/services/rating_app/rating_app_controller.dart';
 import '../../../data/local/shared_prefs/storage.dart';
 
-/// Trang gốc của app. Thiết kế không có thanh điều hướng dưới nên chỉ chứa
-/// trang tìm phòng.
 @RoutePage()
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

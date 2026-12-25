@@ -33,8 +33,7 @@ class PinCodeWidget extends StatelessWidget {
         fieldHeight: 50.h,
         fieldWidth: 40.w,
         inactiveColor: Colors.grey,
-        inactiveFillColor:
-            Colors.transparent, // Theme.of(context).colorScheme.surface,
+        inactiveFillColor: Colors.transparent,
         activeColor: Theme.of(context).colorScheme.primary,
         activeFillColor: Colors.transparent,
         selectedFillColor: Theme.of(context).colorScheme.primary,

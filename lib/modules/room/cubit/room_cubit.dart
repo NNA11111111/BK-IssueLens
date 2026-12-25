@@ -6,7 +6,6 @@ import '../../../common/mixin/cancelable_base_bloc.dart';
 import '../../ticket/models/ticket_model.dart';
 import '../../ticket/repositories/ticket_repository.dart';
 
-/// Danh sách lỗi đang chờ sửa của một phòng.
 class RoomCubit extends Cubit<List<TicketModel>>
     with CancelableBaseBloc<List<TicketModel>> {
   RoomCubit(this._tickets, this.roomCode)

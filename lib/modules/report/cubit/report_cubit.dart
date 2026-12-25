@@ -17,7 +17,6 @@ class ReportCubit extends Cubit<ReportState>
   ReportCubit(this._tickets, this._photos, String roomCode)
     : super(
         ReportState(
-          // Phiếu chưa gửi được lần trước thì mở lại để gửi tiếp.
           draft:
               _tickets.heldDraft(roomCode) ?? ReportDraft(roomCode: roomCode),
         ),
@@ -52,7 +51,6 @@ class ReportCubit extends Cubit<ReportState>
 
   void setNote(String note) => _update(state.draft.copyWith(note: note));
 
-  /// Thay ảnh. Ảnh cũ không còn dùng thì xoá khỏi máy.
   Future<void> setPhoto(PhotoDraft photo) async {
     final old = state.draft.photo;
     _update(state.draft.copyWith(photo: photo));
@@ -68,14 +66,12 @@ class ReportCubit extends Cubit<ReportState>
     await _syncHeldDraft();
   }
 
-  /// Phiếu đang giữ không được trỏ tới ảnh đã xoá.
   Future<void> _syncHeldDraft() async {
     if (_tickets.heldDraft(state.draft.roomCode) != null) {
       await _tickets.holdDraft(state.draft);
     }
   }
 
-  /// "Tôi cũng gặp" cho lỗi đã có người báo.
   Future<void> confirmDuplicate() async {
     final duplicate = state.duplicate;
     if (duplicate == null) return;
@@ -100,12 +96,10 @@ class ReportCubit extends Cubit<ReportState>
     }
   }
 
-  /// "Sửa phiếu" ở trang mất mạng.
   void edit() => emit(state.copyWith(offline: false));
 
   @override
   Future<void> close() async {
-    // Rời trang mà chưa gửi: ảnh nháp không nằm trong phiếu đang giữ thì xoá.
     final photo = state.draft.photo;
     if (photo != null && state.sent == null && !state.submitting) {
       final held = _tickets.heldDraft(state.draft.roomCode)?.photo;

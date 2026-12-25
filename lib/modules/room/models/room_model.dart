@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Phòng học trong đợt thí điểm.
 class RoomModel extends Equatable {
   const RoomModel({
     required this.code,
@@ -14,10 +13,8 @@ class RoomModel extends Equatable {
   final int floor;
   final String kind;
 
-  /// "Khu E, tầng 2"
   String get place => 'Khu $block, tầng $floor';
 
-  /// "Khu E, tầng 2, phòng lý thuyết"
   String get description => '$place, $kind';
 
   @override

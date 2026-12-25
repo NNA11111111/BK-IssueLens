@@ -10,7 +10,7 @@ part 'network_state.dart';
 class NetworkCubit extends Cubit<NetworkState> {
   final Connectivity _connectivity = Connectivity();
 
-  bool isListenerActive = false; // Cờ kiểm soát trạng thái xử lý
+  bool isListenerActive = false;
 
   NetworkCubit() : super(NetworkConnected()) {
     _initializeConnectivity();
@@ -24,7 +24,6 @@ class NetworkCubit extends Cubit<NetworkState> {
     });
   }
 
-  /// Khởi tạo kết nối và phát hành trạng thái ban đầu
   Future<void> _initializeConnectivity() async {
     final List<ConnectivityResult> connectivityResult =
         await (Connectivity().checkConnectivity());
@@ -36,12 +35,10 @@ class NetworkCubit extends Cubit<NetworkState> {
     }
   }
 
-  /// Kích hoạt cờ khi bắt đầu xử lý
   void activateListener() {
     isListenerActive = true;
   }
 
-  /// Tắt cờ sau khi hoàn tất xử lý
   void deactivateListener() {
     isListenerActive = false;
   }

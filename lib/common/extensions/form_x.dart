@@ -9,7 +9,6 @@ extension UpdateProfileRequestExtension on UpdateProfileRequest {
       'username': username,
       'phone': phone,
       'gender': gender,
-      // Nếu `File` là một đường dẫn tệp, chuyển nó thành `MultipartFile`
       'file': file.isNotEmpty
           ? await MultipartFile.fromFile(file, filename: file.split('/').last)
           : null,

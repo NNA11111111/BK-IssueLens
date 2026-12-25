@@ -62,7 +62,6 @@ class _LanguageSelectionBottomSheetState
     'bg': {'code': 'bg', 'name': 'Bulgarian (Български)'},
   };
 
-  // Map language codes to country codes for flags
   final Map<String, String> _languageToCountryCode = {
     'en': 'US',
     'vi': 'VN',
@@ -102,7 +101,6 @@ class _LanguageSelectionBottomSheetState
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Filter languages based on search query
     final filteredLanguages = AVAILABLE_LANGUAGES.entries.where((entry) {
       if (_searchQuery.isEmpty) return true;
       final name = entry.value['name']!.toLowerCase();
@@ -124,11 +122,9 @@ class _LanguageSelectionBottomSheetState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             BottomSheetHeader.simple(title: 'Select Language'),
             SizedBox(height: 16.h),
 
-            // Search Field
             Container(
               decoration: BoxDecoration(
                 color: isDark
@@ -199,7 +195,6 @@ class _LanguageSelectionBottomSheetState
             ),
             SizedBox(height: 16.h),
 
-            // Language List
             Expanded(
               child: filteredLanguages.isEmpty
                   ? Center(
@@ -287,7 +282,6 @@ class _LanguageSelectionBottomSheetState
                                 onTap: () async {
                                   final selectedLocale = Locale(languageCode);
 
-                                  // Set language in storage and cubit
                                   await Storage.setLang(languageCode);
                                   if (context.mounted) {
                                     context.read<LangCubit>().setLocale(

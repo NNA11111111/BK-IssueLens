@@ -7,8 +7,6 @@ import 'package:rvc_mobile_application/modules/ticket/models/ticket_model.dart';
 
 import 'support/test_app.dart';
 
-/// Các luồng chính trên app thật. Các test dùng chung một kho phiếu nên mỗi
-/// test làm việc với phòng riêng.
 void main() {
   setUpAll(setUpTestApp);
   setUp(() => ticketRepository.isOnline = () async => true);
@@ -128,7 +126,6 @@ void main() {
     expect(find.text('Tạm dừng: thiếu vật tư'), findsWidgets);
     await t.tapText('Sửa tiếp');
 
-    // Chưa có ảnh sau sửa thì không đóng được phiếu.
     await t.tapText('Đã sửa xong');
     final close = t.widget<FilledButton>(find.byType(FilledButton).last);
     expect(close.onPressed, isNull);

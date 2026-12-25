@@ -28,19 +28,16 @@ import 'route_path.dart';
 part 'app_router.gr.dart';
 
 @singleton
-@AutoRouterConfig(
-  replaceInRouteName: 'Screen|Page,Route',
-) //HomePage -> HomeRoute
+@AutoRouterConfig(replaceInRouteName: 'Screen|Page,Route')
 class AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
     CustomRoute(
       page: SplashRoute.page,
       path: Routers.splashScreen,
-      transitionsBuilder:
-          TransitionsBuilders.fadeIn, // Sử dụng hiệu ứng fade-in
-      duration: Duration(milliseconds: 500), // Thời gian chuyển cảnh
-    ), // Màn hình splash đầu tiên
+      transitionsBuilder: TransitionsBuilders.fadeIn,
+      duration: Duration(milliseconds: 500),
+    ),
 
     AutoRoute(
       page: MainRoute.page,
@@ -53,7 +50,6 @@ class AppRouter extends RootStackRouter {
 
     AutoRoute(page: SettingsRoute.page, path: Routers.settingsScreen),
 
-    // Người báo hỏng
     AutoRoute(page: ScanRoute.page, path: Routers.scanScreen),
     AutoRoute(page: RoomRoute.page, path: Routers.roomScreen),
     AutoRoute(page: ReportRoute.page, path: Routers.reportScreen),
@@ -64,7 +60,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: MyTicketsRoute.page, path: Routers.myTicketsScreen),
     AutoRoute(page: PrivacyRoute.page, path: Routers.privacyScreen),
 
-    // Kỹ thuật viên
     AutoRoute(
       page: TechnicianLoginRoute.page,
       path: Routers.technicianLoginScreen,

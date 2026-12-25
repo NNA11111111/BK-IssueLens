@@ -22,7 +22,6 @@ import '../widgets/report_offline_view.dart';
 import '../widgets/take_photo_box.dart';
 import 'capture_screen.dart';
 
-/// Báo lỗi mới, gồm cả trạng thái mất mạng khi gửi.
 @RoutePage()
 class ReportScreen extends StatelessWidget {
   const ReportScreen({
@@ -45,7 +44,6 @@ class ReportScreen extends StatelessWidget {
           }
         },
         builder: (context, state) => PopScope(
-          // Ở trang mất mạng, nút quay lại của máy đưa về phiếu đang điền.
           canPop: !state.offline,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) context.read<ReportCubit>().edit();

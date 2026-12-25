@@ -30,7 +30,6 @@ class RateAppController {
   }
 
   Future<void> showRateDialog() async {
-    // RateMyApp is already initialized before this method is called
     if (!context.mounted) return;
 
     final navigatorContext = Navigator.of(context, rootNavigator: true).context;
@@ -45,7 +44,6 @@ class RateAppController {
 
             if (stars! < 4) {
               Navigator.pop(context);
-              // Gọi event khi người dùng không rate
               await rateMyApp!.callEvent(RateMyAppEventType.laterButtonPressed);
             } else {
               Navigator.pop<RateMyAppDialogButton>(
@@ -72,11 +70,9 @@ class RateAppController {
       ),
       starRatingOptions: const StarRatingOptions(),
       onDismissed: () async {
-        // Xử lý khi dialog bị đóng mà không tương tác
         try {
           await rateMyApp!.callEvent(RateMyAppEventType.laterButtonPressed);
         } catch (e) {
-          // Ignore error nếu có vấn đề với callEvent
           debugPrint('Error calling laterButtonPressed: $e');
         }
       },

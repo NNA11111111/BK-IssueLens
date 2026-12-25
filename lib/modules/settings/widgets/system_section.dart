@@ -15,7 +15,6 @@ import 'setting_item.dart';
 class SystemSection extends StatelessWidget {
   const SystemSection({super.key});
 
-  // Map language codes to display names
   static const languageNames = {
     'en': 'English',
     'vi': 'Tiếng Việt',
@@ -58,7 +57,6 @@ class SystemSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header
         Row(
           children: [
             Container(
@@ -91,7 +89,6 @@ class SystemSection extends StatelessWidget {
         ),
         SizedBox(height: 20.h),
 
-        // Theme Grid
         BlocBuilder<SwitchThemeCubit, SwitchThemeState>(
           builder: (context, themeState) {
             final isCurrentlyDark = themeState.themeMode == ThemeMode.dark;

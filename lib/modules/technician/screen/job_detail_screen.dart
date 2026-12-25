@@ -16,7 +16,6 @@ import '../../ticket/widgets/ticket_photo.dart';
 import '../cubit/jobs_cubit.dart';
 import '../widgets/job_text.dart';
 
-/// Chi tiết việc: ảnh, gợi ý, và các nút theo trạng thái của phiếu.
 @RoutePage()
 class JobDetailScreen extends StatefulWidget {
   const JobDetailScreen({super.key, @PathParam('code') required this.code});
@@ -28,11 +27,8 @@ class JobDetailScreen extends StatefulWidget {
 }
 
 class _JobDetailScreenState extends State<JobDetailScreen> {
-  /// Đang chọn lý do chưa sửa được.
   bool _choosingReason = false;
 
-  /// Phiếu trả về điều phối không còn thuộc tổ, giữ lại để trang không nháy
-  /// trong lúc đóng.
   TicketModel? _lastJob;
 
   static const _pauseReasons = ['Thiếu vật tư', 'Phòng đang có giờ học'];

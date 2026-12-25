@@ -16,7 +16,6 @@ import '../../ticket/widgets/priority_badge.dart';
 import '../cubit/jobs_cubit.dart';
 import '../widgets/job_text.dart';
 
-/// Việc của tổ, chia ba mục: mới giao, đang sửa, đã xong.
 @RoutePage()
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});

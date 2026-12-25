@@ -21,9 +21,7 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
         refreshToken == "") {
       logger.i('INTERCEPTOR: Access token or refresh token is null');
       return super.onRequest(options, handler);
-    }
-    // Kiểm tra nếu accessToken đã hết hạn và không có quá trình làm mới đang diễn ra
-    else if (accessToken.isTokenExpired()) {
+    } else if (accessToken.isTokenExpired()) {
       logger.i('INTERCEPTOR: Access token is expired');
       logger.i('INTERCEPTOR: Refreshing token...');
       final requestRefreshToken = RefreshTokenRequest(
@@ -38,7 +36,7 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
         logger.i('INTERCEPTOR: Token refreshed successfully');
         options.headers['Authorization'] =
             'Bearer ${response.meta.accessToken}';
-        handler.next(options); // Tiếp tục xử lý yêu cầu với token mới
+        handler.next(options);
       } catch (e) {
         logger.e('INTERCEPTOR: Failed to refresh token: ${e.toString()}');
         handler.reject(
@@ -49,7 +47,6 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
         );
       }
     } else {
-      // Nếu `accessToken` hợp lệ hoặc đang làm mới, tiếp tục với `accessToken` hiện tại
       logger.i('INTERCEPTOR: Using current access token');
       options.headers['Authorization'] = 'Bearer $accessToken';
       return super.onRequest(options, handler);

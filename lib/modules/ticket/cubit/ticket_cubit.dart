@@ -6,7 +6,6 @@ import '../../../common/mixin/cancelable_base_bloc.dart';
 import '../models/ticket_model.dart';
 import '../repositories/ticket_repository.dart';
 
-/// Theo dõi một phiếu. State null nghĩa là không có phiếu này.
 class TicketCubit extends Cubit<TicketModel?>
     with CancelableBaseBloc<TicketModel?> {
   TicketCubit(this._tickets, this.code) : super(_tickets.find(code)) {

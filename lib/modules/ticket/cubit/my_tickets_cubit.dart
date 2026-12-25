@@ -19,7 +19,6 @@ class MyTicketsCubit extends Cubit<MyTicketsState>
     );
   }
 
-  /// Mã đủ dài gồm 4 ký tự số phòng và 4 chữ số.
   static const _codeLength = 8;
 
   final TicketRepository _tickets;

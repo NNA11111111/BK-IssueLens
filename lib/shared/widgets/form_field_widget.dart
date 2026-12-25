@@ -8,14 +8,14 @@ class FormFieldWidget extends StatefulWidget {
     required this.controller,
     required this.textError,
     required this.label,
-    required this.onTextChanged, // 👈 Định nghĩa kiểu callback đúng
+    required this.onTextChanged,
     this.maxLines = 1,
   });
 
   final TextEditingController controller;
   final String? textError;
   final String label;
-  final ValueChanged<String> onTextChanged; // 👈 Sử dụng ValueChanged<String>
+  final ValueChanged<String> onTextChanged;
   final int? maxLines;
 
   @override
@@ -97,28 +97,21 @@ class _FormFieldWidgetState extends State<FormFieldWidget> {
               horizontal: 16.w,
             ),
             filled: true,
-            fillColor: context.colorScheme.surface, // Nền đen như trong hình
-            // Border khi không focus và không có lỗi
+            fillColor: context.colorScheme.surface,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide(
-                color: context.colorScheme.primary.withValues(
-                  alpha: 0.3,
-                ), // Border rất mờ
+                color: context.colorScheme.primary.withValues(alpha: 0.3),
                 width: 1.0,
               ),
             ),
-            // Border khi đang focus
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide(
-                color: context.colorScheme.primary.withValues(
-                  alpha: 0.3,
-                ), // Border sáng hơn một chút khi focus
+                color: context.colorScheme.primary.withValues(alpha: 0.3),
                 width: 1.5,
               ),
             ),
-            // Border khi có lỗi
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide(
@@ -126,7 +119,6 @@ class _FormFieldWidgetState extends State<FormFieldWidget> {
                 width: 1.5,
               ),
             ),
-            // Border khi focus và có lỗi
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: BorderSide(
@@ -138,7 +130,7 @@ class _FormFieldWidgetState extends State<FormFieldWidget> {
           ),
           style: TextStyle(
             fontSize: 14.sp,
-            color: context.colorScheme.onSurface, // Text màu trắng
+            color: context.colorScheme.onSurface,
           ),
           onChanged: (value) {
             widget.onTextChanged(value);

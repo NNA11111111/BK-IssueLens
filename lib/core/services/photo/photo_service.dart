@@ -11,30 +11,23 @@ import '../../../common/generated/colors.gen.dart';
 import '../../../modules/ticket/models/photo_draft.dart';
 import '../../utils/logger.dart';
 
-/// Kho ảnh của app. Mọi việc che ảnh làm ngay trên máy, ảnh gốc bị xoá sau khi
-/// che mặt.
 @lazySingleton
 class PhotoService {
   static const _maxSide = 1280;
 
   Directory? _dir;
 
-  /// Gọi một lần khi mở app để [file] dùng được đồng bộ.
   Future<void> setup() async {
     final docs = await getApplicationDocumentsDirectory();
     _dir = await Directory(p.join(docs.path, 'photos')).create(recursive: true);
   }
 
-  /// Chỉ lưu tên file vì đường dẫn thư mục app trên iOS đổi sau mỗi lần cập
-  /// nhật.
   File file(String name) => File(p.join(_dir!.path, name));
 
-  /// Che mặt trong ảnh vừa chụp, lưu vào kho rồi xoá ảnh gốc.
   Future<PhotoDraft> importCapture(String rawPath) async {
     final raw = File(rawPath);
     final temp = file('${const Uuid().v4()}.tmp.png');
     try {
-      // Mã hoá lại để ảnh đúng chiều và không còn thông tin EXIF (vị trí, máy).
       final image = await _decode(raw);
       await _write(temp, image);
 
@@ -68,7 +61,6 @@ class PhotoService {
     }
   }
 
-  /// Tô kín các ô [cells] lên ảnh đã che mặt.
   Future<PhotoDraft> maskCells(PhotoDraft draft, List<int> cells) async {
     if (draft.result != draft.base) await delete(draft.result);
     if (cells.isEmpty) return draft.copyWith(result: draft.base, cells: []);
@@ -102,13 +94,11 @@ class PhotoService {
     return draft.copyWith(result: name, cells: [...cells]..sort());
   }
 
-  /// Xoá mọi file của ảnh nháp.
   Future<void> discard(PhotoDraft draft) async {
     await delete(draft.base);
     if (draft.result != draft.base) await delete(draft.result);
   }
 
-  /// Ảnh đã gửi thì chỉ giữ bản cuối, xoá bản chưa có các ô che thêm.
   Future<void> keepResultOnly(PhotoDraft draft) async {
     if (draft.result != draft.base) await delete(draft.base);
   }
@@ -159,7 +149,6 @@ class PhotoService {
     }
   }
 
-  /// Thay mỗi khuôn mặt bằng lưới 4x4 màu trung bình.
   Future<ui.Image> _pixelate(ui.Image image, List<ui.Rect> faces) async {
     const blocks = 4;
     const small = ui.Rect.fromLTWH(0, 0, blocks * 1.0, blocks * 1.0);
@@ -172,7 +161,6 @@ class PhotoService {
 
     final mosaics = <(ui.Rect, ui.Image)>[];
     for (final face in faces) {
-      // Nới khung để che cả tóc và tai.
       final area = ui.Rect.fromCenter(
         center: face.center,
         width: face.width * 1.35,

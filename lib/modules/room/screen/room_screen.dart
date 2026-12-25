@@ -15,7 +15,6 @@ import '../cubit/room_cubit.dart';
 import '../models/room_model.dart';
 import '../widgets/issue_card.dart';
 
-/// Trang phòng: các lỗi đang chờ sửa và nút báo lỗi.
 @RoutePage()
 class RoomScreen extends StatelessWidget {
   const RoomScreen({super.key, @PathParam('code') required this.code});
@@ -195,7 +194,6 @@ class _RoomHeader extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       room.code,
-                      // Số phòng đã rất to, không phóng thêm theo cỡ chữ máy.
                       textScaler: TextScaler.noScaling,
                       style: ts(
                         104,

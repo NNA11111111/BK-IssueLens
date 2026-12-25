@@ -16,7 +16,6 @@ import '../cubit/my_tickets_cubit.dart';
 import '../models/ticket_model.dart';
 import '../models/ticket_text.dart';
 
-/// Phiếu gửi từ máy này và ô tìm phiếu bằng mã.
 @RoutePage()
 class MyTicketsScreen extends StatelessWidget {
   const MyTicketsScreen({super.key});

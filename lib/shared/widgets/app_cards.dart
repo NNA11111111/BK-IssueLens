@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../common/generated/colors.gen.dart';
 import '../themes/app_text_style.dart';
 
-/// Thẻ trắng viền xám bo góc 14.
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
@@ -34,7 +33,6 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Dải thông báo. Mặc định màu xanh, [NoticeBox.danger] màu đỏ.
 class NoticeBox extends StatelessWidget {
   const NoticeBox(this.text, {super.key}) : danger = false;
   const NoticeBox.danger(this.text, {super.key}) : danger = true;
@@ -66,7 +64,6 @@ class NoticeBox extends StatelessWidget {
   }
 }
 
-/// Một dòng "nhãn bên trái, giá trị bên phải".
 class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {super.key});
 

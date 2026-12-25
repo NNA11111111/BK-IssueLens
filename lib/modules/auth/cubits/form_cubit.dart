@@ -10,7 +10,6 @@ part 'form_state.dart';
 class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
   FormCubit() : super(const FormState.initial());
 
-  /// Validate và update email error
   void validateEmail(String email) {
     final emailError = email.getErrorEmailMessage();
 
@@ -22,7 +21,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update username error
   void validateUsername(String username) {
     final usernameError = username.getErrorUsernameMessage();
 
@@ -34,7 +32,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update password error
   void validatePassword(String password) {
     final passwordError = password.getErrorPasswordMessage();
 
@@ -46,7 +43,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update confirm password error
   void validateConfirmPassword(String password, String confirmPassword) {
     final confirmPasswordError = password != confirmPassword
         ? 'Password does not match'
@@ -60,7 +56,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update current password error
   void validateCurrentPassword(String password) {
     final currentPasswordError = password.getErrorPasswordMessage();
 
@@ -72,7 +67,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update first name error
   void validateFirstName(String firstName) {
     final firstNameError = firstName.getErrorNameMessage();
 
@@ -84,7 +78,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Validate và update last name error
   void validateLastName(String lastName) {
     final lastNameError = lastName.getErrorNameMessage();
 
@@ -96,7 +89,6 @@ class FormCubit extends Cubit<FormState> with CancelableBaseBloc<FormState> {
     }
   }
 
-  /// Reset state về initial
   void reset() {
     emit(const FormState.initial());
   }

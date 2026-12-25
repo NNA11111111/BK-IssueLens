@@ -1,18 +1,13 @@
-/// Một triệu chứng của thiết bị.
 class Symptom {
   const Symptom(this.label, this.issueName, {this.danger});
 
-  /// Chữ trên nút chọn.
   final String label;
 
-  /// Tên lỗi hiện trên phiếu.
   final String issueName;
 
-  /// Khác null: triệu chứng nguy hiểm, phiếu được xếp mức Khẩn.
   final SafetyRisk? danger;
 }
 
-/// Loại nguy hiểm, quyết định lời cảnh báo cho người báo.
 enum SafetyRisk {
   fire(
     sign: 'Có dấu hiệu cháy',
@@ -31,7 +26,6 @@ enum SafetyRisk {
   final String afterSend;
 }
 
-/// Sáu nhóm thiết bị trên trang báo lỗi.
 enum DeviceType {
   electric(
     label: 'Điện, ổ cắm',
@@ -91,7 +85,6 @@ enum DeviceType {
   water(
     label: 'Nước',
     question: 'Chỗ này',
-    // Thiết kế chưa có tổ nào phụ trách nước, phiếu chờ cán bộ chuyển.
     team: null,
     icon: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
     parts: ['Vòi nước', 'Băng tan'],
@@ -127,14 +120,11 @@ enum DeviceType {
 
   final String label;
 
-  /// Chủ ngữ của câu hỏi "... đã hết lỗi chưa?".
   final String question;
 
-  /// Tổ kỹ thuật phụ trách.
   final String? team;
   final String icon;
 
-  /// Vật tư hay thay, hiện ở trang đóng phiếu.
   final List<String> parts;
   final List<Symptom> symptoms;
 

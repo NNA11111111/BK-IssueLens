@@ -7,13 +7,11 @@ environment:
   sdk: ">=3.8.0 <4.0.0"
 
 dependencies:
-  # ── Flutter SDK & i18n cơ bản ────────────────────────────────────────────────
   flutter: # Core Flutter SDK
     sdk: flutter
   flutter_localizations: # Hỗ trợ đa ngôn ngữ qua intl & ARB
     sdk: flutter
 
-  # ── State management, DI & utilities ─────────────────────────────────────────
   bloc: 9.0.0 # Core BLoC pattern (business logic)
   flutter_bloc: 9.1.1 # Widgets tích hợp BLoC cho UI
   rxdart: ^0.28.0 # Stream operators (map/merge/debounce…) cho Dart
@@ -22,25 +20,20 @@ dependencies:
   equatable: ^2.0.7 # So sánh value-based cho state/model
   result_dart: ^1.1.1 # Kiểu Result (Success/Failure) kiểu functional
 
-  # ── Logging & diagnostics ────────────────────────────────────────────────────
   talker_flutter: ^4.9.3 # UI logger/error viewer trong app
   talker_dio_logger: ^4.9.3 # Interceptor log request/response cho Dio
   talker_bloc_logger: ^4.9.3 # Logger cho sự kiện/trạng thái BLoC
 
-  # ── Data models & annotations ────────────────────────────────────────────────
   freezed_annotation: ^3.1.0 # Annotations cho freezed (immutable/union)
   json_annotation: 4.9.0 # Annotations cho json_serializable
 
-  # ── Networking, API & connectivity ──────────────────────────────────────────
   dio: ^5.8.0+1 # HTTP client mạnh, interceptor, cancel, file, v.v.
   retrofit: ^4.4.2 # Interface-based REST client (codegen) dùng với Dio
   connectivity_plus: ^6.1.3 # Theo dõi trạng thái kết nối mạng
   http: ^1.5.0 # HTTP client đơn giản (có thể bỏ nếu chỉ dùng Dio)
 
-  # ── Routing & navigation ────────────────────────────────────────────────────
   auto_route: ^10.1.1 # Router codegen (type-safe, guards, nested…)
 
-  # ── Storage, file system & device info ──────────────────────────────────────
   flutter_secure_storage: ^9.2.4 # Lưu trữ khóa/secret an toàn (Keychain/Keystore)
   rx_shared_preferences: 4.0.0 # Wrapper reactive cho shared_preferences
   path_provider: ^2.1.5 # Lấy path thư mục hệ thống (documents/temp…)
@@ -51,15 +44,12 @@ dependencies:
   hive_flutter: ^1.1.0
   crypto: ^3.0.3
 
-  # ── Firebase stack ──────────────────────────────────────────────────────────
   firebase_core: ^4.0.0 # Khởi tạo Firebase
   firebase_messaging: ^16.0.0 # FCM push notifications
   firebase_analytics: ^12.0.0 # Analytics sự kiện, màn hình
 
-  # ── Notifications ───────────────────────────────────────────────────────────
   flutter_local_notifications: ^19.4.0 # Thông báo cục bộ (schedule, actions…)
 
-  # ── UI, UX & layout widgets ─────────────────────────────────────────────────
   flutter_screenutil: 5.9.3 # Responsive size/dp theo màn hình
   cached_network_image: ^3.4.1 # Ảnh mạng có cache + placeholder/error
   flutter_svg: ^2.0.10+1 # Render SVG vector
@@ -73,11 +63,9 @@ dependencies:
   gradient_borders: ^1.0.0
   country_flags: ^4.0.1
 
-  # ── UX feedback / communication ─────────────────────────────────────────────
   rate_my_app: ^2.3.1 # Nhắc người dùng đánh giá app (in-app review)
   timeago: ^3.7.0 # Định dạng thời gian tương đối (e.g. "5 phút trước")
 
-  # ── App config & tiện ích chung ─────────────────────────────────────────────
   flutter_native_splash: ^2.4.4 # Tạo splash màn hình native
   flutter_dotenv: ^5.2.1 # Đọc biến môi trường từ file .env
   url_launcher: ^6.3.1 # Mở URL, gọi điện, email, map…
@@ -111,12 +99,10 @@ dependencies:
   google_mlkit_face_detection: ^0.14.0 # Tìm khuôn mặt ngay trên máy để che trước khi gửi
 
 dev_dependencies:
-  # ── Test & lint ─────────────────────────────────────────────────────────────
   flutter_test: # Bộ test chính thức của Flutter
     sdk: flutter
   flutter_lints: ^6.0.0 # Bộ quy tắc lint mặc định recommended
 
-  # ── Code generation (build_runner) ──────────────────────────────────────────
   build_runner: ^2.7.0 # Chạy codegen cho freezed/json/retrofit/auto_route…
   freezed: ^3.2.0 # Codegen cho freezed (data class/union/copyWith…)
   json_serializable: ^6.9.0 # Codegen (toJson/fromJson) dùng với json_annotation

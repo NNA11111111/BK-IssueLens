@@ -12,7 +12,6 @@ import '../models/response/refresh_token_response.dart';
 
 @LazySingleton()
 class TokenRepository {
-  // Hàm gửi yêu cầu POST và trả về RefreshTokenResponse
   Future<RefreshTokenResponse> getNewToken(RefreshTokenRequest request) async {
     final url = Uri.parse(
       AppConstants.baseUrlFunction + APIConstants.pathRefreshToken,
@@ -27,7 +26,7 @@ class TokenRepository {
           'accept': '*/*',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode(request.toJson()), // Encode to JSON string
+        body: jsonEncode(request.toJson()),
       );
 
       if (response.statusCode == 200) {

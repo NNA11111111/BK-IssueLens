@@ -23,16 +23,13 @@ abstract class JobsState with _$JobsState {
   const factory JobsState({
     @Default(JobTab.fresh) JobTab tab,
 
-    /// Mọi phiếu đã giao cho tổ.
     @Default(<TicketModel>[]) List<TicketModel> jobs,
 
-    /// Kết quả thao tác vừa làm, hiện đầu danh sách.
     String? message,
   }) = _JobsState;
 
   int count(JobTab tab) => jobs.where(tab.contains).length;
 
-  /// Phiếu mở lại lên đầu, rồi tới việc gấp. Việc đã xong thì mới nhất trước.
   List<TicketModel> get visible {
     final list = jobs.where(tab.contains).toList();
     if (tab == JobTab.done) {

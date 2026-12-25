@@ -47,33 +47,25 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
         ),
         contentPadding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
         filled: true,
-        fillColor: context.colorScheme.surface, // Nền đen như trong hình
-        // Border khi không focus và không có lỗi
+        fillColor: context.colorScheme.surface,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(
-            color: context.colorScheme.primary.withValues(
-              alpha: 0.3,
-            ), // Border rất mờ
+            color: context.colorScheme.primary.withValues(alpha: 0.3),
             width: 1.0,
           ),
         ),
-        // Border khi đang focus
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(
-            color: context.colorScheme.primary.withValues(
-              alpha: 0.3,
-            ), // Border sáng hơn một chút khi focus
+            color: context.colorScheme.primary.withValues(alpha: 0.3),
             width: 1.5,
           ),
         ),
-        // Border khi có lỗi
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(color: context.colorScheme.error, width: 1.5),
         ),
-        // Border khi focus và có lỗi
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(color: context.colorScheme.error, width: 2.0),
@@ -91,10 +83,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
           },
         ),
       ),
-      style: TextStyle(
-        fontSize: 14.sp,
-        color: context.colorScheme.onSurface, // Text màu trắng
-      ),
+      style: TextStyle(fontSize: 14.sp, color: context.colorScheme.onSurface),
       onChanged: widget.onChanged,
     );
   }

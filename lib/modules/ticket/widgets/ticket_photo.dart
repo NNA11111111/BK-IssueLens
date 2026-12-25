@@ -5,7 +5,6 @@ import '../../../common/generated/colors.gen.dart';
 import '../../../core/locators/locator.dart';
 import '../../../shared/themes/app_text_style.dart';
 
-/// Ảnh của phiếu: ảnh mẫu trong assets hoặc ảnh trong kho của app.
 class TicketPhoto extends StatelessWidget {
   const TicketPhoto(
     this.photo, {
@@ -17,7 +16,6 @@ class TicketPhoto extends StatelessWidget {
   final String? photo;
   final double height;
 
-  /// Mô tả cho trình đọc màn hình.
   final String label;
 
   @override
@@ -51,7 +49,6 @@ class TicketPhoto extends StatelessWidget {
   );
 }
 
-/// Nhãn nền tối đặt trên ảnh.
 class PhotoBadge extends StatelessWidget {
   const PhotoBadge(this.text, {super.key});
 

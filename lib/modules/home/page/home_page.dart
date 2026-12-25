@@ -6,7 +6,6 @@ import '../../../core/locators/locator.dart';
 import '../cubit/home_cubit.dart';
 import 'home_body.dart';
 
-/// Tìm phòng: quét mã QR hoặc nhập số phòng.
 @RoutePage()
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

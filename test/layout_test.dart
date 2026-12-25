@@ -8,8 +8,6 @@ import 'package:rvc_mobile_application/modules/profile/models/user_model.dart';
 
 import 'support/test_app.dart';
 
-/// Mọi trang không cần camera phải vẽ được, không tràn khung, từ máy nhỏ cỡ
-/// chữ lớn tới máy tính bảng. Tràn khung làm test báo lỗi.
 void main() {
   setUpAll(() async {
     await setUpTestApp();
@@ -46,7 +44,6 @@ void main() {
       testWidgets('$name trên máy $screen', (t) async {
         await t.openApp(route, size: size, textScale: scale);
         expect(router.current.name, route.routeName);
-        // Cuộn hết trang để phần dưới cũng được dựng.
         for (var i = 0; i < 6; i++) {
           await t.drag(
             find.byType(CustomScrollView).hitTestable().last,

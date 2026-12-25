@@ -25,7 +25,6 @@ class SettingsScreen extends StatelessWidget {
       appBar: CommonAppBar(
         title: S.of(context).settings,
         actions: [
-          // Logout Button
           IconButton(
             icon: Icon(
               Icons.logout,
@@ -33,7 +32,6 @@ class SettingsScreen extends StatelessWidget {
               color: isDark ? ColorName.textBodyDark : ColorName.textBodyLight,
             ),
             onPressed: () {
-              // Implement logout functionality here
               authCubit.logout();
               context.router.replaceAll([const MainRoute()]);
             },

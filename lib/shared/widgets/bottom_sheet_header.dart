@@ -5,37 +5,25 @@ import '../../common/generated/colors.gen.dart';
 import 'app_text.dart';
 
 
-/// Reusable header component for bottom sheets
-/// Supports three styles: simple (title + close), withIcon (icon + title + close), dragHandle (drag handle + title)
 class BottomSheetHeader extends StatelessWidget {
-  /// Header title text
   final String title;
 
-  /// Optional leading icon
   final IconData? leadingIcon;
 
-  /// Whether to show drag handle instead of close button
   final bool showDragHandle;
 
-  /// Whether to show close button (ignored if showDragHandle is true)
   final bool showCloseButton;
 
-  /// Optional callback when close button is pressed
   final VoidCallback? onClose;
 
-  /// Title font size (default: 20 for standard, 16 for drag handle)
   final double? titleFontSize;
 
-  /// Title font weight
   final FontWeight titleFontWeight;
 
-  /// Title letter spacing (used for drag handle style)
   final double? letterSpacing;
 
-  /// Whether to uppercase the title (used for drag handle style)
   final bool uppercaseTitle;
 
-  /// Title alignment (default: start)
   final TextAlign titleAlignment;
 
   const BottomSheetHeader({
@@ -52,7 +40,6 @@ class BottomSheetHeader extends StatelessWidget {
     this.titleAlignment = TextAlign.start,
   });
 
-  /// Factory constructor for drag handle style (like gender_bottom_sheet.dart)
   factory BottomSheetHeader.dragHandle({
     required String title,
     double? titleFontSize,
@@ -72,7 +59,6 @@ class BottomSheetHeader extends StatelessWidget {
     );
   }
 
-  /// Factory constructor for simple style (like bottom_sheet_language.dart)
   factory BottomSheetHeader.simple({
     required String title,
     VoidCallback? onClose,
@@ -87,7 +73,6 @@ class BottomSheetHeader extends StatelessWidget {
     );
   }
 
-  /// Factory constructor for icon style (like bottom_sheet_profile.dart)
   factory BottomSheetHeader.withIcon({
     required String title,
     required IconData icon,
@@ -114,7 +99,6 @@ class BottomSheetHeader extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
           Container(
             width: 40.w,
             height: 4.h,
@@ -124,7 +108,6 @@ class BottomSheetHeader extends StatelessWidget {
             ),
           ),
           SizedBox(height: 20.h),
-          // Title
           AppText(
             uppercaseTitle ? title.toUpperCase() : title,
             fontSize: titleFontSize ?? 16,
@@ -141,7 +124,6 @@ class BottomSheetHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Leading icon + title
         if (leadingIcon != null)
           Row(
             children: [
@@ -168,7 +150,6 @@ class BottomSheetHeader extends StatelessWidget {
             ],
           )
         else
-          // Simple title
           AppText(
             title,
             fontSize: titleFontSize ?? 20,
@@ -178,7 +159,6 @@ class BottomSheetHeader extends StatelessWidget {
             enableAutoResize: true,
           ),
 
-        // Close button
         if (showCloseButton)
           IconButton(
             onPressed: onClose ?? () => Navigator.of(context).pop(),

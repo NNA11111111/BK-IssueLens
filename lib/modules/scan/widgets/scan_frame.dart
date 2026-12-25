@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../common/generated/colors.gen.dart';
 
-/// Khung ngắm: làm tối vùng ngoài, bốn góc vàng và vạch quét chạy lên xuống.
 class ScanFrame extends StatefulWidget {
   const ScanFrame({super.key, required this.scanning, this.success = false});
 
@@ -37,7 +36,6 @@ class _ScanFrameState extends State<ScanFrame>
   }
 
   void _sync() {
-    // Người dùng tắt hiệu ứng trong cài đặt máy thì vạch đứng yên ở giữa.
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 0.5;
     } else if (!widget.scanning) {

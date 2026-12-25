@@ -9,7 +9,6 @@ import '../widgets/ticket_done_view.dart';
 import '../widgets/ticket_not_found.dart';
 import '../widgets/ticket_progress_view.dart';
 
-/// Theo dõi phiếu. Phiếu đã sửa xong hiện ảnh trước/sau và câu hỏi xác nhận.
 @RoutePage()
 class TicketScreen extends StatelessWidget {
   const TicketScreen({super.key, @PathParam('code') required this.code});

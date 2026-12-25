@@ -16,7 +16,6 @@ import '../../../shared/widgets/line_icon.dart';
 import '../cubit/scan_cubit.dart';
 import '../widgets/scan_frame.dart';
 
-/// Quét mã QR ở cửa phòng, gồm cả bước xin quyền và báo mã sai.
 @RoutePage()
 class ScanScreen extends StatelessWidget {
   const ScanScreen({super.key});
@@ -152,7 +151,6 @@ class _CameraViewState extends State<_CameraView> {
     super.didUpdateWidget(oldWidget);
     final was = oldWidget.state is ScanScanning;
     final now = widget.state is ScanScanning;
-    // Đọc được mã thì giữ nguyên khung hình cuối cho tới khi quét lại.
     if (was && !now) _controller.pause();
     if (!was && now) _controller.start();
   }

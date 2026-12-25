@@ -6,7 +6,6 @@ import '../../../modules/ticket/models/ticket_model.dart';
 import '../../app/app_router.dart';
 import '../../utils/logger.dart';
 
-/// Thông báo trên máy khi phiếu được sửa xong.
 @lazySingleton
 class NotificationService {
   NotificationService(this._router);
@@ -34,7 +33,6 @@ class NotificationService {
     _ready = true;
   }
 
-  /// Xin quyền hiện thông báo. Trả về false nếu người dùng từ chối.
   Future<bool> requestPermission() async =>
       (await Permission.notification.request()).isGranted;
 
@@ -58,7 +56,6 @@ class NotificationService {
         payload: ticket.code,
       );
     } catch (error) {
-      // Không hiện được thông báo thì phiếu vẫn phải đóng bình thường.
       logger.e('Cannot show notification: $error');
     }
   }

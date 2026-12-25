@@ -102,7 +102,6 @@ void main() {
     await tickets.undoReopen(code);
     expect(ticket().status, TicketStatus.done);
 
-    // Tổ đã nhận lại thì không hoàn tác được nữa.
     await tickets.reopen(code);
     await tickets.start(code);
     await tickets.undoReopen(code);

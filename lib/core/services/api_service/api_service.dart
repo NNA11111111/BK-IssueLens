@@ -26,27 +26,19 @@ abstract class ApiModule {
       Dio(
           BaseOptions(
             baseUrl: url,
-            headers: {
-              'accept': '*/*', // Chấp nhận tất cả các kiểu phản hồi từ server
-              'Content-Type':
-                  'application/json', // Đặt định dạng dữ liệu là JSON
-            },
+            headers: {'accept': '*/*', 'Content-Type': 'application/json'},
           ),
         )
         ..interceptors.addAll([
           AuthInterceptor(),
-          CurlLoggerInterceptor(), // Log as cURL command
+          CurlLoggerInterceptor(),
           TalkerDioLogger(
             talker: talker,
             settings: TalkerDioLoggerSettings(
               responsePen: AnsiPen()..blue(),
-              // All http responses enabled for console logging
               printResponseData: true,
-              // All http requests disabled for console logging
               printRequestData: true,
-              // Response logs including http - headers
               printResponseHeaders: false,
-              // Request logs without http - headers
               printRequestHeaders: true,
             ),
           ),
@@ -124,7 +116,7 @@ extension DioExceptionX on DioException {
             responseMessage = data['message'];
           }
         } catch (e) {
-          // Nếu không thể giải mã chuỗi JSON, giữ nguyên responseMessage là null
+          responseMessage = null;
         }
       }
 

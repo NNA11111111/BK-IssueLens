@@ -2,11 +2,9 @@ import '../../../common/generated/assets.gen.dart';
 import '../models/device_type.dart';
 import '../models/ticket_model.dart';
 
-/// Phiếu mẫu lấy từ file thiết kế, dùng khi app chưa có dữ liệu.
 List<TicketModel> seedTickets(DateTime now) {
   DateTime at(int daysAgo, int hour, int minute) {
     final t = DateTime(now.year, now.month, now.day - daysAgo, hour, minute);
-    // Mở app trước giờ đó trong ngày thì lùi lại để không ra giờ tương lai.
     return t.isAfter(now) ? now.subtract(const Duration(minutes: 30)) : t;
   }
 

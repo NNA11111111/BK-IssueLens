@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 const techEmail = 'tech@example.test';
 const techPassword = 'test-only';
 
-/// Chuẩn bị một lần cho mỗi file test: DI, bộ nhớ giả và font thật để đo chữ.
 Future<void> setUpTestApp() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
@@ -51,7 +50,6 @@ Future<void> setUpTestApp() async {
   await font.load();
 }
 
-/// Kho phiếu riêng với dữ liệu mẫu, cho test không cần giao diện.
 Future<TicketRepository> newTickets({bool online = true}) async {
   await Storage.setTickets(null);
   await Storage.setReportDraft(null);
@@ -59,7 +57,6 @@ Future<TicketRepository> newTickets({bool online = true}) async {
 }
 
 extension PumpApp on WidgetTester {
-  /// Mở app thật (router, theme, DI) ngay tại [route].
   Future<void> openApp(
     PageRouteInfo route, {
     Size size = const Size(390, 844),
@@ -76,7 +73,6 @@ extension PumpApp on WidgetTester {
     if (router.current.name != SplashRoute.name) {
       router.replaceAll([const SplashRoute()]);
     }
-    // Trang chào tự chuyển sang trang đầu sau 1 giây.
     await settle();
     await settle();
     expect(router.current.name, MainRoute.name);
@@ -86,15 +82,12 @@ extension PumpApp on WidgetTester {
     }
   }
 
-  /// Không dùng pumpAndSettle vì vòng tròn chờ quay mãi.
   Future<void> settle() async {
     for (var i = 0; i < 12; i++) {
       await pump(const Duration(milliseconds: 100));
     }
   }
 
-  /// Chạm vào [text]. Phần chưa cuộn tới có thể chưa được dựng nên cuộn dần
-  /// xuống để tìm.
   Future<void> tapText(String text) async {
     final target = find.text(text).hitTestable();
     for (var i = 0; i < 10 && target.evaluate().isEmpty; i++) {
@@ -108,7 +101,6 @@ extension PumpApp on WidgetTester {
     await settle();
   }
 
-  /// Đóng app và chạy hết các Timer còn lại.
   Future<void> closeApp() async {
     await pumpWidget(const SizedBox());
     await pump(const Duration(seconds: 5));

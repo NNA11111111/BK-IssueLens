@@ -2,17 +2,13 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-// Helper function để print chỉ trong debug mode
 void _debugPrint(String message) {
   print(message);
 }
 
 class BlocFileGenerator {
-  // Hàm để lấy đường dẫn đến thư mục lib/module từ vị trí hiện tại
   static String getLibModulePath(String snakeCaseName) {
-    // Lấy thư mục hiện tại của project (thư mục gốc)
     final currentDir = Directory.current;
-    // Tạo đường dẫn đến thư mục lib/module một cách an toàn
     return path.join(currentDir.path, 'lib', 'module', snakeCaseName);
   }
 
@@ -38,16 +34,13 @@ class BlocFileGenerator {
     final screenOrPageFolder = '$baseFolderPath/${isPage ? 'page' : 'screen'}';
     final widgetFolderPath = '$baseFolderPath/widgets';
 
-    // Tạo các thư mục
     await Directory(blocOrCubitFolder).create(recursive: true);
     await Directory(screenOrPageFolder).create(recursive: true);
     await Directory(widgetFolderPath).create(recursive: true);
 
-    // Tạo nội dung cho các file
     final fileExtension = useBloc ? 'bloc' : 'cubit';
     final screenOrPage = isPage ? 'Page' : 'Screen';
 
-    // Tạo nội dung Bloc/Cubit
     String blocContent;
     String? eventContent;
     String stateContent;
@@ -66,7 +59,6 @@ class BlocFileGenerator {
         );
       }
     } else {
-      // Cubit
       if (useFreezed) {
         blocContent = _createFreezedCubitContent(snakeCaseName, classCaseName);
         stateContent = _createFreezedCubitStateContent(
@@ -97,9 +89,6 @@ class BlocFileGenerator {
       useBloc,
     );
 
-    final customTextContent = _createCustomTextContent();
-
-    // Tạo các file
     await File(
       '$blocOrCubitFolder/${snakeCaseName}_$fileExtension.dart',
     ).writeAsString(blocContent);
@@ -122,11 +111,6 @@ class BlocFileGenerator {
       '$screenOrPageFolder/${snakeCaseName}_body.dart',
     ).writeAsString(bodyContent);
 
-    await File(
-      '$widgetFolderPath/custom_text.dart',
-    ).writeAsString(customTextContent);
-
-    // Thêm route tương ứng
     await _addRouteToFiles(snakeCaseName, classCaseName, isPage);
 
     _debugPrint(
@@ -138,20 +122,16 @@ class BlocFileGenerator {
     _debugPrint('Widgets folder: $widgetFolderPath');
   }
 
-  // Hàm thêm route vào các file cần thiết
   static Future<void> _addRouteToFiles(
     String snakeCaseName,
     String classCaseName,
     bool isPage,
   ) async {
     try {
-      // Thêm vào route_path.dart
       await _addToRoutePath(snakeCaseName, isPage);
 
-      // Thêm vào app_router.dart
       await _addToAppRouter(snakeCaseName, classCaseName, isPage);
 
-      // Nếu là page, thêm vào main_screen.dart
       if (isPage) {
         await _addToMainScreen(snakeCaseName, classCaseName);
         await _addToConstants(snakeCaseName, classCaseName);
@@ -163,7 +143,6 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm route vào route_path.dart
   static Future<void> _addToRoutePath(String snakeCaseName, bool isPage) async {
     final currentDir = Directory.current;
     final routePathFile = File(
@@ -181,7 +160,6 @@ class BlocFileGenerator {
         : '${snakeCaseName}Screen';
     final routePath = isPage ? snakeCaseName : '/$snakeCaseName';
 
-    // Tìm vị trí cuối cùng để thêm route mới
     final lastBraceIndex = content.lastIndexOf('}');
     if (lastBraceIndex == -1) {
       _debugPrint('❌ Không tìm thấy cấu trúc hợp lệ trong route_path.dart');
@@ -201,7 +179,6 @@ class BlocFileGenerator {
     );
   }
 
-  // Thêm route vào app_router.dart
   static Future<void> _addToAppRouter(
     String snakeCaseName,
     String classCaseName,
@@ -222,10 +199,8 @@ class BlocFileGenerator {
     final importPath =
         '../../module/$snakeCaseName/${isPage ? 'page' : 'screen'}/${snakeCaseName}_${isPage ? 'page' : 'screen'}.dart';
 
-    // Thêm import
     await _addImportToAppRouter(appRouterFile, content, importPath, screenName);
 
-    // Thêm route
     await _addRouteToAppRouter(
       appRouterFile,
       snakeCaseName,
@@ -234,7 +209,6 @@ class BlocFileGenerator {
     );
   }
 
-  // Thêm import vào app_router.dart
   static Future<void> _addImportToAppRouter(
     File file,
     String content,
@@ -244,7 +218,6 @@ class BlocFileGenerator {
     final lines = content.split('\n');
     int insertIndex = -1;
 
-    // Tìm vị trí sau import cuối cùng
     for (int i = 0; i < lines.length; i++) {
       if (lines[i].startsWith('import ') && lines[i].contains('../module/')) {
         insertIndex = i + 1;
@@ -259,7 +232,6 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm route vào app_router.dart
   static Future<void> _addRouteToAppRouter(
     File file,
     String snakeCaseName,
@@ -271,15 +243,12 @@ class BlocFileGenerator {
     final routeVariable = '${snakeCaseName}Screen';
 
     if (isPage) {
-      // Thêm vào children của MainRoute
       await _addToMainRouteChildren(file, content, routeName, routeVariable);
     } else {
-      // Tạo route mới cho screen
       await _addNewScreenRoute(file, content, routeName, routeVariable);
     }
   }
 
-  // Thêm vào children của MainRoute (cho page)
   static Future<void> _addToMainRouteChildren(
     File file,
     String content,
@@ -303,7 +272,6 @@ class BlocFileGenerator {
       await file.writeAsString(newContent);
       _debugPrint('✅ Đã thêm $routeName vào children của MainRoute');
     } else {
-      // Nếu đã có children, thêm vào cuối danh sách children
       final childrenEndPattern = RegExp(r'children:\s*\[(.*?)\]', dotAll: true);
       final childrenMatch = childrenEndPattern.firstMatch(content);
 
@@ -325,14 +293,12 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm route mới cho screen
   static Future<void> _addNewScreenRoute(
     File file,
     String content,
     String routeName,
     String routeVariable,
   ) async {
-    // Tìm vị trí trước '];' cuối cùng của routes
     final routesEndPattern = RegExp(r'(\s*)\];\s*}');
     final match = routesEndPattern.firstMatch(content);
 
@@ -354,7 +320,6 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm vào main_screen.dart (cho page)
   static Future<void> _addToMainScreen(
     String snakeCaseName,
     String classCaseName,
@@ -379,10 +344,8 @@ class BlocFileGenerator {
     final content = await mainScreenFile.readAsString();
     final routeName = '${classCaseName}Route';
 
-    // 1. Thêm vào routes array trong AutoTabsScaffold
     await _addRouteToMainScreen(mainScreenFile, content, routeName);
 
-    // 2. Thêm BottomNavigationBarItem
     await _addBottomNavItemToMainScreen(
       mainScreenFile,
       snakeCaseName,
@@ -390,7 +353,6 @@ class BlocFileGenerator {
     );
   }
 
-  // Thêm route vào AutoTabsScaffold
   static Future<void> _addRouteToMainScreen(
     File mainScreenFile,
     String content,
@@ -409,7 +371,6 @@ class BlocFileGenerator {
       await mainScreenFile.writeAsString(newContent);
       _debugPrint('✅ Đã thêm $routeName() vào routes');
     } else {
-      // Nếu đã có routes, thêm vào cuối
       final routesEndPattern = RegExp(r'routes:\s*\[(.*?)\]', dotAll: true);
       final routesMatch = routesEndPattern.firstMatch(content);
 
@@ -427,7 +388,6 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm BottomNavigationBarItem vào main_screen.dart
   static Future<void> _addBottomNavItemToMainScreen(
     File mainScreenFile,
     String snakeCaseName,
@@ -436,28 +396,22 @@ class BlocFileGenerator {
     final content = await mainScreenFile.readAsString();
     final constantName = 'title$classCaseName';
 
-    // Đếm số lượng items hiện tại để tính itemIndex
     final itemMatches = RegExp(r'_buildBottomNavItem\(').allMatches(content);
     final itemIndex = itemMatches.length;
 
-    // Tạo icon names (có thể customize sau)
     final iconBaseName = snakeCaseName.toLowerCase();
     final selectedIcon = 'Icons.${iconBaseName}_rounded';
     final unselectedIcon = 'Icons.${iconBaseName}_outlined';
 
-    // Tìm vị trí items: [] để thêm item mới
     final lines = content.split('\n');
     int insertIndex = -1;
 
     for (int i = 0; i < lines.length; i++) {
       if (lines[i].trim().contains('items: [')) {
-        // Kiểm tra xem có phải items: [] trống không
         if (lines[i].trim().contains('items: []')) {
-          // Thay thế dòng items: [] bằng items với nội dung
           lines[i] = lines[i].replaceFirst('items: []', 'items: [');
           insertIndex = i + 1;
         } else {
-          // Tìm vị trí cuối cùng của items array
           for (int j = i + 1; j < lines.length; j++) {
             if (lines[j].trim().endsWith('],')) {
               insertIndex = j;
@@ -481,12 +435,10 @@ class BlocFileGenerator {
                           label: AppConstants.$constantName,
                         ),''';
 
-      // Nếu là items: [] trống, thêm item và đóng bracket
       if (content.contains('items: []')) {
         lines.insert(insertIndex, newItem);
         lines.insert(insertIndex + 1, '                      ],');
       } else {
-        // Nếu đã có items, thêm vào trước dấu đóng
         lines.insert(insertIndex, newItem);
       }
 
@@ -502,7 +454,6 @@ class BlocFileGenerator {
     }
   }
 
-  // Thêm constant vào constants.dart (cho page)
   static Future<void> _addToConstants(
     String snakeCaseName,
     String classCaseName,
@@ -527,13 +478,11 @@ class BlocFileGenerator {
     final constantName = 'title$classCaseName';
     final constantValue = classCaseName;
 
-    // Kiểm tra xem constant đã tồn tại chưa
     if (content.contains('static const $constantName')) {
       _debugPrint('⚠️ Constant $constantName đã tồn tại');
       return;
     }
 
-    // Tìm vị trí cuối cùng trước dấu } để thêm constant mới
     final lines = content.split('\n');
     int insertIndex = -1;
 
@@ -546,7 +495,6 @@ class BlocFileGenerator {
 
     if (insertIndex != -1) {
       final newConstant = '  static const $constantName = \'$constantValue\';';
-      // Thêm một dòng trống nếu dòng trước không phải là constant
       if (insertIndex > 0 &&
           !lines[insertIndex - 1].trim().startsWith('static const')) {
         lines.insert(insertIndex, '');
@@ -575,9 +523,7 @@ part '${snakeCaseName}_bloc.freezed.dart';
 
 class ${classCaseName}Bloc extends Bloc<${classCaseName}Event, ${classCaseName}State> with CancelableBaseBloc<${classCaseName}State> {
   ${classCaseName}Bloc() : super(_Initial()) {
-    on<${classCaseName}Event>((event, emit) {
-      // TODO: implement event handler
-    });
+    on<${classCaseName}Event>((event, emit) {});
   }
 }
 ''';
@@ -789,9 +735,7 @@ class ${classCaseName}Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<$classCaseName${useBloc ? 'Bloc' : 'Cubit'}, ${classCaseName}State>(
-      listener: (context, state) {
-        // TODO: Handle side effects like navigation, snackbars, etc.
-      },
+      listener: (context, state) {},
       child: BlocBuilder<$classCaseName${useBloc ? 'Bloc' : 'Cubit'}, ${classCaseName}State>(
         builder: (context, state) {
           return Center(
@@ -808,22 +752,12 @@ class ${classCaseName}Body extends StatelessWidget {
 }
 ''';
   }
-
-  // CustomText is no longer needed - use AppText instead
-  static String _createCustomTextContent() {
-    return '''
-// CustomText has been replaced by AppText
-// Use: import '../../../shared/widgets/app_text.dart';
-''';
-  }
 }
 
-// Hàm để nhập dữ liệu từ console
 String? _readLine() {
   return stdin.readLineSync();
 }
 
-// Hàm validation cho tên page/screen
 String _getValidPageName() {
   while (true) {
     _debugPrint('Nhập tên của page/screen: ');
@@ -839,7 +773,6 @@ String _getValidPageName() {
       continue;
     }
 
-    // Kiểm tra chỉ chứa chữ cái, số và khoảng trắng
     if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(input)) {
       _debugPrint(
         '❌ Lỗi: Tên page/screen chỉ được chứa chữ cái, số và khoảng trắng!',
@@ -851,7 +784,6 @@ String _getValidPageName() {
   }
 }
 
-// Hàm validation cho lựa chọn 1 hoặc 2
 String _getValidChoice(String prompt, String option1, String option2) {
   while (true) {
     _debugPrint(prompt);
@@ -874,29 +806,24 @@ String _getValidChoice(String prompt, String option1, String option2) {
   }
 }
 
-// Hàm main để chạy script
 Future<void> main() async {
   _debugPrint('🚀 Chào mừng bạn đến với Bloc/Cubit Generator!');
   _debugPrint('=' * 50);
 
-  // Lấy tên page/screen với validation
   final pageName = _getValidPageName();
 
-  // Lấy lựa chọn Bloc/Cubit với validation
   final choice = _getValidChoice(
     'Chọn loại state management:',
     'Bloc (phù hợp cho logic phức tạp)',
     'Cubit (phù hợp cho logic đơn giản)',
   );
 
-  // Lấy lựa chọn Freezed với validation
   final freezedChoice = _getValidChoice(
     'Chọn kiểu tạo file:',
     'Regular (sử dụng Equatable)',
     'Freezed (sử dụng Freezed library)',
   );
 
-  // Lấy lựa chọn Page/Screen với validation
   final pageOrScreen = _getValidChoice(
     'Chọn loại widget:',
     'Page (dùng cho routing)',
