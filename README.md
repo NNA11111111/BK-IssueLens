@@ -64,6 +64,8 @@ Cần có Flutter 3.41 trở lên (kênh stable) và Android SDK. Muốn chạy 
 
 Không bắt buộc. Khi chưa có `android/app/google-services.json`, app bỏ qua Firebase và vẫn chạy bình thường.
 
+Thông báo "đã sửa xong" không dùng Firebase: trên Android, app tự kiểm tra các phiếu đã bật thông báo khoảng 15 phút một lần, kể cả khi đã đóng app. iPhone chưa có thông báo này.
+
 ## Dùng thử
 
 Chạy API trước. Dữ liệu mẫu có các phòng `E201`, `E104`, `F108`, `F207`, `B305`, `C204`.
