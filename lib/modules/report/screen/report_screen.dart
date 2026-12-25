@@ -187,10 +187,7 @@ class _ReportFormState extends State<_ReportForm> {
               ],
             ),
           ),
-        if (state.failed)
-          const NoticeBox.danger(
-            'Chưa gửi được phiếu. Hãy thử lại sau ít phút.',
-          ),
+        if (state.problem case final problem?) NoticeBox.danger(problem),
       ],
     );
   }

@@ -9,7 +9,7 @@ import 'support/test_app.dart';
 
 void main() {
   setUpAll(setUpTestApp);
-  setUp(() => ticketRepository.isOnline = () async => true);
+  setUp(api.reset);
 
   testWidgets('nhập số phòng, mở phòng trống, xem quyền riêng tư', (t) async {
     await t.openApp(const MainRoute());
@@ -50,9 +50,9 @@ void main() {
   });
 
   testWidgets('mất mạng: giữ phiếu, sửa, thoát ra vào lại, gửi lại', (t) async {
-    ticketRepository.isOnline = () async => false;
     await t.openApp(RoomRoute(code: 'E104'));
     await t.tapText('Báo lỗi');
+    api.online = false;
     await t.tapText('Hở dây điện');
     expect(find.textContaining('Đừng chạm vào thiết bị'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'cạnh cửa sổ');
@@ -65,16 +65,37 @@ void main() {
     await t.openApp(ReportRoute(roomCode: 'E104'));
     expect(find.text('cạnh cửa sổ'), findsOneWidget);
     await t.tapText('Gửi không kèm ảnh');
-    ticketRepository.isOnline = () async => true;
+    api.online = true;
     await t.tapText('Gửi lại');
     expect(find.text('Đã gửi phiếu'), findsOneWidget);
     expect(find.textContaining('nguy cơ điện giật'), findsWidgets);
     expect(ticketRepository.heldDraft('E104'), isNull);
 
     await t.tapText('Theo dõi phiếu');
-    expect(find.text('Chờ sửa'), findsOneWidget);
+    expect(find.text('Chờ tiếp nhận'), findsOneWidget);
     await t.tapText('Phiếu của tôi');
     expect(find.text('Hở dây điện'), findsOneWidget);
+    await t.closeApp();
+  });
+
+  testWidgets('mở phòng khi mất mạng, có mạng thì thử lại', (t) async {
+    api.online = false;
+    await t.openApp(RoomRoute(code: 'E201'));
+    expect(find.textContaining('mất mạng'), findsOneWidget);
+    api.online = true;
+    await t.tapText('Thử lại');
+    expect(find.text('Điều hòa không lạnh'), findsOneWidget);
+    await t.closeApp();
+  });
+
+  testWidgets('người khác vừa báo cùng lỗi thì không tạo phiếu mới', (t) async {
+    await t.openApp(ReportRoute(roomCode: 'F108'));
+    api.ticket('F108-0146')['symptom'] = 'Kêu to';
+    await t.tapText('Điều hòa, quạt');
+    await t.tapText('Kêu to');
+    await t.tapText('Gửi không kèm ảnh');
+    expect(find.text('Lỗi này đã có người báo'), findsOneWidget);
+    expect(find.text('Tôi cũng gặp'), findsOneWidget);
     await t.closeApp();
   });
 
@@ -104,6 +125,7 @@ void main() {
   testWidgets('kỹ thuật viên: đăng nhập, tạm dừng, trả phiếu, thoát', (
     t,
   ) async {
+    await t.runAsync(() => roomRepository.load('B305'));
     await t.openApp(const TechnicianLoginRoute());
     final fields = find.byType(TextField);
     await t.tapText('Đăng nhập');

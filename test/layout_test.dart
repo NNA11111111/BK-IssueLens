@@ -14,6 +14,8 @@ void main() {
     await Storage.setUser(
       UserModel(userId: 'test', email: techEmail, displayName: 'Tổ Điện'),
     );
+    await ticketRepository.load('E201-0145');
+    await roomRepository.load('B305');
   });
 
   final pages = <String, PageRouteInfo>{
@@ -44,6 +46,7 @@ void main() {
       testWidgets('$name trên máy $screen', (t) async {
         await t.openApp(route, size: size, textScale: scale);
         expect(router.current.name, route.routeName);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
         for (var i = 0; i < 6; i++) {
           await t.drag(
             find.byType(CustomScrollView).hitTestable().last,

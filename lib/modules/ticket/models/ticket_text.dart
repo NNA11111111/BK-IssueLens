@@ -32,7 +32,7 @@ abstract final class TicketText {
 
 extension TicketTextX on TicketModel {
   String get statusLabel => switch (status) {
-    TicketStatus.waiting => 'Chờ tiếp nhận',
+    TicketStatus.waiting => reopened ? 'Đã mở lại' : 'Chờ tiếp nhận',
     TicketStatus.assigned => reopened ? 'Đã mở lại' : 'Chờ sửa',
     TicketStatus.doing => 'Đang sửa',
     TicketStatus.paused => 'Tạm dừng',

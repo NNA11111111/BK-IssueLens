@@ -103,10 +103,6 @@ class PhotoService {
     if (draft.result != draft.base) await delete(draft.result);
   }
 
-  Future<void> keepResultOnly(PhotoDraft draft) async {
-    if (draft.result != draft.base) await delete(draft.base);
-  }
-
   Future<void> delete(String name) => _deleteFile(file(name));
 
   Future<void> _deleteFile(File f) async {

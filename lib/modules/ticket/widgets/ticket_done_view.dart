@@ -29,6 +29,7 @@ class TicketDoneView extends StatelessWidget {
         title: 'Đã sửa xong',
         subtitle: '${ticket.name}, phòng ${ticket.roomCode}',
       ),
+      onRefresh: context.read<TicketCubit>().load,
       footer: [
         LinkButton(
           'Về phiếu của tôi',

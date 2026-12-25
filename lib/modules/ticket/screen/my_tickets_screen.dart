@@ -50,11 +50,11 @@ class _MyTicketsBodyState extends State<_MyTicketsBody> {
     context.router.push(TicketRoute(code: ticket.code));
   }
 
-  void _submit(String value) {
-    final cubit = context.read<MyTicketsCubit>()
-      ..search(value, submitted: true);
+  Future<void> _submit(String value) async {
+    final cubit = context.read<MyTicketsCubit>();
+    await cubit.search(value, submitted: true);
     final found = cubit.state.found;
-    if (found != null) _open(found);
+    if (found != null && mounted) _open(found);
   }
 
   @override
@@ -65,6 +65,7 @@ class _MyTicketsBodyState extends State<_MyTicketsBody> {
           title: 'Phiếu của tôi',
           onBack: () => context.router.maybePop(),
         ),
+        onRefresh: context.read<MyTicketsCubit>().refresh,
         footer: [LinkButton('Tìm phòng khác', onPressed: context.goHome)],
         children: [
           Text(
@@ -105,10 +106,9 @@ class _MyTicketsBodyState extends State<_MyTicketsBody> {
                   'Mở phiếu ${found.code}',
                   onPressed: () => _open(found),
                 )
-              else if (state.notFound)
+              else if (state.problem case final problem?)
                 Text(
-                  'Chưa thấy phiếu này. Mã gồm số phòng và 4 chữ số, ví dụ '
-                  'E201-0147.',
+                  problem,
                   style: ts(
                     14,
                     weight: FontWeight.w600,

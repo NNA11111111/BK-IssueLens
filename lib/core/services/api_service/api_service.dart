@@ -11,7 +11,6 @@ import '../../../common/constants/constants.dart';
 import '../../language/generated/l10n.dart';
 import '../../../data/interceptors/error_interceptor.dart';
 import '../../../data/interceptors/auth_interceptor.dart';
-import '../../../data/interceptors/curl_logger_interceptor.dart';
 import 'api_error.dart';
 
 import '../../language/lang_repository_interface.dart';
@@ -27,19 +26,21 @@ abstract class ApiModule {
           BaseOptions(
             baseUrl: url,
             headers: {'accept': '*/*', 'Content-Type': 'application/json'},
+            connectTimeout: const Duration(seconds: 10),
+            sendTimeout: const Duration(seconds: 60),
+            receiveTimeout: const Duration(seconds: 30),
           ),
         )
         ..interceptors.addAll([
           AuthInterceptor(),
-          CurlLoggerInterceptor(),
           TalkerDioLogger(
             talker: talker,
             settings: TalkerDioLoggerSettings(
               responsePen: AnsiPen()..blue(),
-              printResponseData: true,
-              printRequestData: true,
+              printResponseData: false,
+              printRequestData: false,
               printResponseHeaders: false,
-              printRequestHeaders: true,
+              printRequestHeaders: false,
             ),
           ),
           ErrorInterceptor(),

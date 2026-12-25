@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -11,8 +12,12 @@ import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 import 'package:rvc_mobile_application/modules/ticket/repositories/ticket_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_api.dart';
+
 const techEmail = 'tech@example.test';
 const techPassword = 'test-only';
+
+final api = FakeApi();
 
 Future<void> setUpTestApp() async {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,13 +38,14 @@ Future<void> setUpTestApp() async {
   );
   dotenv.testLoad(
     mergeWith: {
-      'API_URL_FUNCTION': '',
+      'API_URL_FUNCTION': 'http://api.test',
       'DEMO_TECH_EMAIL': techEmail,
       'DEMO_TECH_PASSWORD': techPassword,
     },
   );
   await Storage.setup();
   await GetItUtils.setup();
+  getIt<Dio>(instanceName: 'baseDioClient').httpClientAdapter = api;
 
   final font = FontLoader('BeVietnamPro');
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
@@ -50,10 +56,11 @@ Future<void> setUpTestApp() async {
   await font.load();
 }
 
-Future<TicketRepository> newTickets({bool online = true}) async {
-  await Storage.setTickets(null);
+Future<TicketRepository> newTickets() async {
+  api.reset();
+  await Storage.setMyTickets(null);
   await Storage.setReportDraft(null);
-  return TicketRepository()..isOnline = () async => online;
+  return TicketRepository(apiClient, photoService);
 }
 
 extension PumpApp on WidgetTester {

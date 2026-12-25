@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../common/mixin/cancelable_base_bloc.dart';
+import '../../../core/services/api_service/api_client.dart';
 import '../../room/models/room_model.dart';
 import '../../room/repositories/room_repository.dart';
 
@@ -42,13 +43,22 @@ class ScanCubit extends Cubit<ScanState> with CancelableBaseBloc<ScanState> {
     }
   }
 
-  void onCodes(List<String> codes) {
+  Future<void> onCodes(List<String> codes) async {
     if (state is! ScanScanning || codes.isEmpty) return;
-    for (final raw in codes) {
-      final room = _rooms.fromQr(raw);
-      if (room != null) return emit(ScanState.found(room));
+    final code = codes.map(RoomRepository.codeFromQr).nonNulls.firstOrNull;
+    if (code == null) return emit(const ScanState.wrongCode());
+    final found = ScanState.found(code);
+    emit(found);
+    try {
+      final room = await _rooms.load(code);
+      if (state == found) emit(ScanState.found(code, room: room));
+    } on ApiException catch (error) {
+      if (state == found && error.status == 404) {
+        emit(const ScanState.wrongCode());
+      }
+    } on NoNetworkException {
+      return;
     }
-    emit(const ScanState.wrongCode());
   }
 
   void scanAgain() => emit(const ScanState.scanning());

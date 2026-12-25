@@ -69,6 +69,17 @@ abstract class TicketModel with _$TicketModel {
   factory TicketModel.fromJson(Map<String, dynamic> json) =>
       _$TicketModelFromJson(json);
 
+  factory TicketModel.fromApi(Map<String, dynamic> json) {
+    final ticket = TicketModel.fromJson(json);
+    return ticket.copyWith(
+      reportedAt: ticket.reportedAt.toLocal(),
+      assignedAt: ticket.assignedAt?.toLocal(),
+      startedAt: ticket.startedAt?.toLocal(),
+      closedAt: ticket.closedAt?.toLocal(),
+      photo: json['hasPhoto'] == true ? '/tickets/${ticket.code}/photo' : null,
+    );
+  }
+
   SafetyRisk? get danger => device.symptom(symptom)?.danger;
 
   bool get canUndoReopen =>

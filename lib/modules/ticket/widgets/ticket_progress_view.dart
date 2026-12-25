@@ -47,6 +47,7 @@ class TicketProgressView extends StatelessWidget {
         subtitle: '${ticket.name}, phòng ${ticket.roomCode}',
       ),
       gap: 24,
+      onRefresh: context.read<TicketCubit>().load,
       footer: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

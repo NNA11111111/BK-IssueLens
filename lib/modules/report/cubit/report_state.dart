@@ -14,7 +14,7 @@ abstract class ReportState with _$ReportState {
 
     TicketModel? sent,
 
-    @Default(false) bool failed,
+    String? problem,
   }) = _ReportState;
 
   Symptom? get symptom => draft.device.symptom(draft.symptom);

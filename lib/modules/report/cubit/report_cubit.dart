@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../common/mixin/cancelable_base_bloc.dart';
+import '../../../core/services/api_service/api_client.dart';
 import '../../../core/services/photo/photo_service.dart';
 import '../../ticket/models/device_type.dart';
 import '../../ticket/models/photo_draft.dart';
@@ -36,7 +37,7 @@ class ReportCubit extends Cubit<ReportState>
           draft.device,
           draft.symptom,
         ),
-        failed: false,
+        problem: null,
       ),
     );
   }
@@ -75,24 +76,38 @@ class ReportCubit extends Cubit<ReportState>
   Future<void> confirmDuplicate() async {
     final duplicate = state.duplicate;
     if (duplicate == null) return;
-    await _tickets.setConfirmed(duplicate.code, true);
-    _update(state.draft);
+    try {
+      await _tickets.setConfirmed(duplicate.code, true);
+      _update(state.draft);
+    } catch (error) {
+      emit(state.copyWith(problem: problemOf(error)));
+    }
   }
 
   Future<void> submit() async {
     if (state.submitting || state.symptom == null) return;
     final draft = state.draft;
-    emit(state.copyWith(submitting: true, failed: false));
+    emit(state.copyWith(submitting: true, problem: null));
     try {
       final ticket = await _tickets.submit(draft);
+      if (!ticket.mine) {
+        _update(draft);
+        return emit(state.copyWith(submitting: false, offline: false));
+      }
       await _tickets.clearDraft();
-      if (draft.photo != null) await _photos.keepResultOnly(draft.photo!);
+      if (draft.photo != null) await _photos.discard(draft.photo!);
       emit(state.copyWith(submitting: false, sent: ticket));
     } on NoNetworkException {
       await _tickets.holdDraft(draft);
       emit(state.copyWith(submitting: false, offline: true));
-    } catch (_) {
-      emit(state.copyWith(submitting: false, failed: true));
+    } catch (error) {
+      emit(
+        state.copyWith(
+          submitting: false,
+          offline: false,
+          problem: problemOf(error),
+        ),
+      );
     }
   }
 

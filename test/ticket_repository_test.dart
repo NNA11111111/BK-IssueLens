@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rvc_mobile_application/core/locators/locator.dart';
+import 'package:rvc_mobile_application/core/services/api_service/api_client.dart';
 import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
+import 'package:rvc_mobile_application/modules/room/repositories/room_repository.dart';
 import 'package:rvc_mobile_application/modules/ticket/models/device_type.dart';
 import 'package:rvc_mobile_application/modules/ticket/models/report_draft.dart';
 import 'package:rvc_mobile_application/modules/ticket/models/ticket_model.dart';
@@ -13,51 +16,28 @@ void main() {
 
   const fire = ReportDraft(roomCode: 'E201', symptom: 'Cháy sém, tóe lửa');
 
-  test('phiếu nguy hiểm được xếp Khẩn, giao Tổ Điện, lên đầu phòng', () async {
-    final tickets = await newTickets();
-    final ticket = await tickets.submit(fire);
-
-    expect(ticket.code, 'E201-0147');
-    expect(ticket.priority, TicketPriority.urgent);
-    expect(ticket.team, 'Điện');
-    expect(ticket.mine, isTrue);
-    expect(
-      TicketRepository.openInRoom(tickets.all, 'E201').first.code,
-      ticket.code,
-    );
-  });
-
-  test('phiếu vẫn còn sau khi mở lại app', () async {
-    final tickets = await newTickets();
-    final ticket = await tickets.submit(fire);
-    expect(TicketRepository().find('e201 0147'), ticket);
-  });
-
   test(
-    'nước không nguy hiểm thì chờ cán bộ, rò gần điện thì giao tổ',
+    'phiếu của tôi vẫn còn sau khi mở lại app, phiếu khác thì không',
     () async {
       final tickets = await newTickets();
-      const water = ReportDraft(roomCode: 'C204', device: DeviceType.water);
-      final tap = await tickets.submit(water.copyWith(symptom: 'Hỏng vòi'));
-      final leak = await tickets.submit(
-        water.copyWith(symptom: 'Rò gần ổ điện'),
-      );
-      expect(tap.status, TicketStatus.waiting);
-      expect(tap.team, isNull);
-      expect(leak.team, 'Điện');
+      await RoomRepository(apiClient, tickets).load('E201');
+      final sent = await tickets.submit(fire);
+      expect(sent.mine, isTrue);
+      expect(tickets.all.length, 3);
+      expect(TicketRepository(apiClient, photoService).all, [sent]);
     },
   );
 
   test(
     'mất mạng thì ném lỗi và không tạo phiếu; phiếu giữ theo phòng',
     () async {
-      final tickets = await newTickets(online: false);
-      final before = tickets.all.length;
+      final tickets = await newTickets();
+      api.online = false;
       await expectLater(
         tickets.submit(fire),
         throwsA(isA<NoNetworkException>()),
       );
-      expect(tickets.all.length, before);
+      expect(tickets.all, isEmpty);
 
       await tickets.holdDraft(fire);
       expect(tickets.heldDraft('E201'), fire);
@@ -65,19 +45,56 @@ void main() {
     },
   );
 
-  test('xác nhận hai chiều và không đếm trùng', () async {
+  test('máy chủ báo trùng thì nhận lại phiếu của người khác', () async {
     final tickets = await newTickets();
-    int count() => tickets.find('E201-0145')!.confirmCount;
+    final ticket = await tickets.submit(
+      const ReportDraft(
+        roomCode: 'C204',
+        device: DeviceType.furniture,
+        symptom: 'Gãy, lỏng',
+      ),
+    );
+    expect(ticket.code, 'C204-0136');
+    expect(ticket.mine, isFalse);
+  });
+
+  test('xác nhận hai chiều theo số của máy chủ', () async {
+    final tickets = await newTickets();
     await tickets.setConfirmed('E201-0145', true);
-    await tickets.setConfirmed('E201-0145', true);
-    expect(count(), 7);
+    expect(tickets.find('E201-0145')!.confirmCount, 7);
     await tickets.setConfirmed('E201-0145', false);
-    expect(count(), 6);
+    expect(tickets.find('E201-0145')!.confirmCount, 6);
+  });
+
+  test('phiếu đã đóng ở máy khác thì rời khỏi phòng', () async {
+    final tickets = await newTickets();
+    final rooms = RoomRepository(apiClient, tickets);
+    final sent = await tickets.submit(fire);
+    await rooms.load('E201');
+    expect(TicketRepository.openInRoom(tickets.all, 'E201').length, 3);
+
+    api.ticket(sent.code)['status'] = 'done';
+    api.ticket('E201-0139')['status'] = 'done';
+    await rooms.load('E201');
+    expect(
+      TicketRepository.openInRoom(tickets.all, 'E201').map((t) => t.code),
+      ['E201-0145'],
+    );
+    expect(tickets.find(sent.code)!.status, TicketStatus.done);
+  });
+
+  test('phiếu bị xóa trên máy chủ thì mất khỏi phiếu của tôi', () async {
+    final tickets = await newTickets();
+    final sent = await tickets.submit(fire);
+    api.tickets.removeWhere((t) => t['code'] == sent.code);
+    await tickets.refreshMine();
+    expect(tickets.all, isEmpty);
   });
 
   test('nhận, tạm dừng, sửa tiếp, đóng, mở lại, hoàn tác', () async {
     final tickets = await newTickets();
     const code = 'B305-0144';
+    await tickets.load(code);
     TicketModel ticket() => tickets.find(code)!;
 
     await tickets.start(code);
@@ -89,29 +106,23 @@ void main() {
 
     await tickets.close(
       code,
-      afterPhoto: 'after.png',
+      afterPhoto: 'after.jpg',
       usedParts: {'Bóng tuýp 1,2 m': 2, 'Chấn lưu': 0},
       note: '  xong ',
     );
     expect(ticket().usedPartsLabel, '2 bóng tuýp 1,2 m');
     expect(ticket().closeNote, 'xong');
-    expect(TicketRepository.openInRoom(tickets.all, 'B305'), isEmpty);
 
     await tickets.reopen(code);
     expect(ticket().canUndoReopen, isTrue);
     await tickets.undoReopen(code);
     expect(ticket().status, TicketStatus.done);
-
-    await tickets.reopen(code);
-    await tickets.start(code);
-    await tickets.undoReopen(code);
-    expect(ticket().status, TicketStatus.doing);
   });
 
-  test('dữ liệu hỏng thì quay về phiếu mẫu', () async {
-    final seeded = (await newTickets()).all.length;
-    await Storage.setTickets('[{"code":');
-    expect(TicketRepository().all.length, seeded);
+  test('dữ liệu hỏng thì coi như chưa có phiếu', () async {
+    await newTickets();
+    await Storage.setMyTickets('[{"code":');
+    expect(TicketRepository(apiClient, photoService).all, isEmpty);
   });
 
   test('tên vật tư viết tắt không bị viết thường', () {

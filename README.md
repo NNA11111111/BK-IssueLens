@@ -2,9 +2,9 @@
 
 Ứng dụng báo hỏng thiết bị phòng học cho Trường Đại học Bách khoa, Đại học Đà Nẵng. Sinh viên và giảng viên quét mã QR ở cửa phòng, chọn lỗi, chụp ảnh rồi gửi phiếu. Kỹ thuật viên nhận việc và đóng phiếu ngay trên app.
 
-Repo này là phần App, viết bằng Flutter. Phần Web cho cán bộ điều phối chưa có ở đây. Bản thiết kế nằm ở [`docs/Giao diện BK-IssueLens.html`](docs/Giao%20di%E1%BB%87n%20BK-IssueLens.html), tải về rồi mở bằng trình duyệt.
+Repo này gồm App viết bằng Flutter và Web viết bằng Next.js trong thư mục [`web-next`](web-next). API nằm ở repo `BE_BK-IssueLens`. Bản thiết kế nằm ở [`docs/Giao diện BK-IssueLens.html`](docs/Giao%20di%E1%BB%87n%20BK-IssueLens.html), tải về rồi mở bằng trình duyệt.
 
-> **Trạng thái:** giao diện App đã xong. Chưa có API nên phiếu chỉ lưu trên máy, xem [Giới hạn hiện tại](#giới-hạn-hiện-tại).
+> **Trạng thái:** phần người báo hỏng đã chạy với API thật. Phần kỹ thuật viên chưa nối API, xem [Giới hạn hiện tại](#giới-hạn-hiện-tại).
 
 ## Chức năng
 
@@ -57,7 +57,8 @@ Cần có Flutter 3.41 trở lên (kênh stable) và Android SDK. Muốn chạy 
 
 | Biến | Ý nghĩa |
 |---|---|
-| `API_URL_FUNCTION` | Địa chỉ API. Để trống thì đăng nhập kỹ thuật viên dùng tài khoản thử bên dưới. |
+| `API_URL_FUNCTION` | Địa chỉ API. Máy ảo Android dùng `http://10.0.2.2:8000`, điện thoại thật dùng địa chỉ IP của máy tính trong cùng Wi-Fi. |
+| `LINK_HOST` | Tên miền của web, dùng trong mã QR và đường dẫn theo dõi phiếu. |
 | `DEMO_TECH_EMAIL`, `DEMO_TECH_PASSWORD` | Tài khoản kỹ thuật viên dùng thử. Giá trị mẫu có trong `.env.example`. |
 
 ### Firebase
@@ -66,7 +67,7 @@ Không bắt buộc. Khi chưa có `android/app/google-services.json`, app bỏ 
 
 ## Dùng thử
 
-Các phòng thí điểm có sẵn: `E201`, `E104`, `F108`, `F207`, `B305`, `C204`.
+Chạy API trước. Dữ liệu mẫu có các phòng `E201`, `E104`, `F108`, `F207`, `B305`, `C204`.
 
 - **Nhập tay:** gõ số phòng ở trang đầu.
 - **Quét QR:** tạo mã QR với nội dung `https://bk-issuelens.example/r/E201`. Mã khác định dạng này sẽ bị từ chối.
@@ -106,9 +107,7 @@ Bản release cần thêm `android/key.properties` và keystore. Hai file này k
 
 ## Giới hạn hiện tại
 
-- Phiếu và ảnh chỉ lưu trên máy, chưa đồng bộ giữa các máy. Khi có API, phần cần thay là [`TicketRepository`](lib/modules/ticket/repositories/ticket_repository.dart) và [`RoomRepository`](lib/modules/room/repositories/room_repository.dart).
-- Bước của cán bộ điều phối đang được làm thay trong app: phiếu mới tự xếp mức ưu tiên và giao cho tổ phụ trách.
-- Gợi ý AI chỉ có ở phiếu mẫu.
+- Trang của kỹ thuật viên chưa nối API.
 - Đã chạy thử trên máy ảo Android. Chưa kiểm tra trên iOS và điện thoại thật.
 - Icon và màn hình khởi động vẫn là logo cũ. Trang quyền riêng tư còn chờ thời hạn lưu dữ liệu và email phụ trách.
 

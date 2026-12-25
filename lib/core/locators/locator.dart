@@ -9,6 +9,7 @@ import '../../modules/room/repositories/room_repository.dart';
 import '../../modules/technician/cubit/jobs_cubit.dart';
 import '../../modules/ticket/repositories/ticket_repository.dart';
 import '../../modules/splash/cubit/splash_cubit.dart';
+import '../services/api_service/api_client.dart';
 import '../services/camera/camera_cubit.dart';
 import '../services/notification/notification_service.dart';
 import '../services/photo/photo_service.dart';
@@ -37,5 +38,6 @@ final jobsCubit = getIt<JobsCubit>();
 
 final talker = getIt<Talker>();
 
+final apiClient = getIt<ApiClient>();
 final photoService = getIt<PhotoService>();
 final notificationService = getIt<NotificationService>();

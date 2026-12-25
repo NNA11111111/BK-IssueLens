@@ -184,9 +184,9 @@ class _CameraViewState extends State<_CameraView> {
         onTorch: _controller.toggleTorch,
         preview: child!,
         panel: switch (state) {
-          ScanFound(:final room) => _FoundPanel(
-            code: room.code,
-            description: room.description,
+          ScanFound(:final code, :final room) => _FoundPanel(
+            code: code,
+            description: room?.description,
           ),
           ScanWrongCode() => const _WrongCodePanel(),
           _ => const _ScanningPanel(),
@@ -260,7 +260,7 @@ class _FoundPanel extends StatelessWidget {
   const _FoundPanel({required this.code, required this.description});
 
   final String code;
-  final String description;
+  final String? description;
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +276,8 @@ class _FoundPanel extends StatelessWidget {
             code,
             style: ts(64, weight: FontWeight.w800, height: 1, spacing: -2),
           ),
-          Text(description, style: mutedStyle()),
+          if (description case final description?)
+            Text(description, style: mutedStyle()),
           PrimaryButton(
             'Mở trang phòng',
             onPressed: () => context.goToRoom(code),

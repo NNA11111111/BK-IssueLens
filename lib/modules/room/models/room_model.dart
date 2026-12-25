@@ -5,8 +5,14 @@ class RoomModel extends Equatable {
     required this.code,
     required this.block,
     required this.floor,
-    this.kind = 'phòng lý thuyết',
+    required this.kind,
   });
+
+  RoomModel.fromJson(Map<String, dynamic> json)
+    : code = json['code'] as String,
+      block = json['block'] as String,
+      floor = json['floor'] as int,
+      kind = json['kind'] as String;
 
   final String code;
   final String block;

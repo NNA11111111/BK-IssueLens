@@ -1,39 +1,30 @@
 import 'dart:convert';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../core/services/api_service/api_client.dart';
+import '../../../core/services/photo/photo_service.dart';
 import '../../../data/local/shared_prefs/storage.dart';
 import '../../room/repositories/room_repository.dart';
 import '../models/device_type.dart';
 import '../models/report_draft.dart';
 import '../models/ticket_model.dart';
-import 'ticket_seed.dart';
-
-class NoNetworkException implements Exception {
-  const NoNetworkException();
-}
 
 @lazySingleton
 class TicketRepository {
-  TicketRepository() {
+  TicketRepository(this._api, this._photos) {
     _subject = BehaviorSubject.seeded(_load());
   }
 
+  final ApiClient _api;
+  final PhotoService _photos;
   late final BehaviorSubject<List<TicketModel>> _subject;
 
   @visibleForTesting
-  Future<bool> Function() isOnline = _checkOnline;
-
-  @visibleForTesting
   DateTime Function() now = DateTime.now;
-
-  static Future<bool> _checkOnline() async {
-    final result = await Connectivity().checkConnectivity();
-    return result.any((r) => r != ConnectivityResult.none);
-  }
 
   Stream<List<TicketModel>> watch() => _subject.stream;
 
@@ -69,48 +60,88 @@ class TicketRepository {
   }
 
   Future<TicketModel> submit(ReportDraft draft) async {
-    final symptom = draft.device.symptom(draft.symptom);
-    if (symptom == null) throw ArgumentError.value(draft.symptom, 'symptom');
-    if (!await isOnline()) throw const NoNetworkException();
-
-    final time = now();
-    final team = symptom.danger != null ? 'Điện' : draft.device.team;
-    final ticket = TicketModel(
-      code: '${draft.roomCode}-${_nextNumber()}',
-      roomCode: draft.roomCode,
-      device: draft.device,
-      symptom: symptom.label,
-      name: symptom.issueName,
-      reportedAt: time,
-      priority: symptom.danger != null
-          ? TicketPriority.urgent
-          : TicketPriority.normal,
-      status: team == null ? TicketStatus.waiting : TicketStatus.assigned,
-      team: team,
-      assignedAt: team == null ? null : time,
-      mine: true,
-      confirmedByMe: true,
-      photo: draft.photo?.result,
-      note: draft.note.trim(),
+    final photo = draft.photo;
+    final sent = await _api.send(
+      'POST',
+      '/tickets',
+      data: FormData.fromMap({
+        'roomCode': draft.roomCode,
+        'device': draft.device.name,
+        'symptom': draft.symptom,
+        'note': draft.note.trim(),
+        if (photo != null)
+          'photo': await MultipartFile.fromFile(
+            _photos.file(photo.result).path,
+            filename: photo.result,
+          ),
+      }),
     );
-    await _save([...all, ticket]);
+    return _receive(sent['ticket'] as Map<String, dynamic>);
+  }
+
+  Future<TicketModel> load(String input) async {
+    final code = RoomRepository.normalize(input);
+    try {
+      return await _receive(await _api.send('GET', '/tickets/$code/status'));
+    } on ApiException catch (error) {
+      if (error.status == 404) {
+        await _save([
+          for (final t in all)
+            if (RoomRepository.normalize(t.code) != code) t,
+        ]);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> refreshMine() async {
+    await Future.wait([
+      for (final t in all)
+        if (t.mine) load(t.code).then((_) {}, onError: (_) {}),
+    ]);
+  }
+
+  Future<void> replaceOpenInRoom(
+    String roomCode,
+    List<TicketModel> open,
+  ) async {
+    final codes = {for (final t in open) t.code};
+    bool gone(TicketModel t) =>
+        t.roomCode == roomCode && t.status.isOpen && !codes.contains(t.code);
+    final closedMine = all.where((t) => t.mine && gone(t)).toList();
+    await _save([
+      for (final t in all)
+        if (!codes.contains(t.code) && !gone(t)) t,
+      for (final t in open) _keepLocal(t),
+      ...closedMine,
+    ]);
+    for (final t in closedMine) {
+      await load(t.code).then((_) {}, onError: (_) {});
+    }
+  }
+
+  Future<void> setConfirmed(String code, bool confirmed) async {
+    await _receive(
+      await _api.send(confirmed ? 'POST' : 'DELETE', '/tickets/$code/confirm'),
+    );
+  }
+
+  TicketModel _keepLocal(TicketModel fresh) {
+    final old = find(fresh.code);
+    return old == null
+        ? fresh
+        : fresh.copyWith(notify: old.notify, verified: old.verified);
+  }
+
+  Future<TicketModel> _receive(Map<String, dynamic> json) async {
+    final ticket = _keepLocal(TicketModel.fromApi(json));
+    await _save([
+      for (final t in all)
+        if (t.code != ticket.code) t,
+      ticket,
+    ]);
     return ticket;
   }
-
-  String _nextNumber() {
-    final last = all
-        .map((t) => int.tryParse(t.code.split('-').last) ?? 0)
-        .fold(0, (a, b) => a > b ? a : b);
-    return '${last + 1}'.padLeft(4, '0');
-  }
-
-  Future<void> setConfirmed(String code, bool confirmed) => _update(code, (t) {
-    if (t.confirmedByMe == confirmed) return t;
-    return t.copyWith(
-      confirmedByMe: confirmed,
-      confirmCount: t.confirmCount + (confirmed ? 1 : -1),
-    );
-  });
 
   Future<void> setNotify(String code, bool notify) =>
       _update(code, (t) => t.copyWith(notify: notify));
@@ -195,15 +226,15 @@ class TicketRepository {
   Future<void> clearDraft() => Storage.setReportDraft(null);
 
   List<TicketModel> _load() {
-    final json = Storage.tickets;
-    if (json != null) {
-      try {
-        return (jsonDecode(json) as List)
-            .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
-            .toList();
-      } catch (_) {}
+    final json = Storage.myTickets;
+    if (json == null) return [];
+    try {
+      return (jsonDecode(json) as List)
+          .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
     }
-    return seedTickets(DateTime.now());
   }
 
   Future<void> _update(
@@ -218,8 +249,11 @@ class TicketRepository {
 
   Future<void> _save(List<TicketModel> tickets) async {
     _subject.add(tickets);
-    await Storage.setTickets(
-      jsonEncode(tickets.map((t) => t.toJson()).toList()),
+    await Storage.setMyTickets(
+      jsonEncode([
+        for (final t in tickets)
+          if (t.mine) t.toJson(),
+      ]),
     );
   }
 }

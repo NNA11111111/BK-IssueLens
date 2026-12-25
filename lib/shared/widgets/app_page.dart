@@ -37,6 +37,7 @@ class AppPage extends StatelessWidget {
     this.footerGap = 10,
     this.centered = false,
     this.crossAxisAlignment = CrossAxisAlignment.stretch,
+    this.onRefresh,
   });
 
   final Widget? pinnedHeader;
@@ -49,6 +50,7 @@ class AppPage extends StatelessWidget {
 
   final bool centered;
   final CrossAxisAlignment crossAxisAlignment;
+  final RefreshCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -96,33 +98,48 @@ class AppPage extends StatelessWidget {
               child: MediaQuery.removePadding(
                 context: context,
                 removeTop: true,
-                child: CustomScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    if (header != null) SliverToBoxAdapter(child: header),
-                    if (!centered) SliverToBoxAdapter(child: main),
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (centered) ...[
-                            const Spacer(),
-                            main,
-                            const Spacer(),
+                child: _refreshable(
+                  CustomScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    physics: onRefresh == null
+                        ? null
+                        : const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      if (header != null) SliverToBoxAdapter(child: header),
+                      if (!centered) SliverToBoxAdapter(child: main),
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (centered) ...[
+                              const Spacer(),
+                              main,
+                              const Spacer(),
+                            ],
+                            foot,
                           ],
-                          foot,
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _refreshable(Widget child) {
+    final onRefresh = this.onRefresh;
+    if (onRefresh == null) return child;
+    return RefreshIndicator(
+      color: ColorName.primary,
+      onRefresh: onRefresh,
+      child: child,
     );
   }
 }

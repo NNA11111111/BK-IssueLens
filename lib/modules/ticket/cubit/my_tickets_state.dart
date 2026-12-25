@@ -6,6 +6,6 @@ abstract class MyTicketsState with _$MyTicketsState {
     required List<TicketModel> mine,
 
     TicketModel? found,
-    @Default(false) bool notFound,
+    String? problem,
   }) = _MyTicketsState;
 }

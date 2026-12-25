@@ -21,7 +21,8 @@ class _Keys {
   static const appLaunchCount = 'app_launch_count';
   static const deviceName = 'device_name';
   static const userDefault = 'user_default';
-  static const tickets = 'tickets';
+  static const reporterId = 'reporter_id';
+  static const myTickets = 'my_tickets';
   static const reportDraft = 'report_draft';
 }
 
@@ -194,9 +195,17 @@ class Storage {
     await _set(_Keys.userDefault, jsonUser);
   }
 
-  static String? get tickets => _get<String>(_Keys.tickets);
+  static String get reporterId {
+    final saved = _get<String>(_Keys.reporterId);
+    if (saved != null) return saved;
+    final id = const Uuid().v4();
+    _set(_Keys.reporterId, id);
+    return id;
+  }
 
-  static Future<void> setTickets(String? json) => _set(_Keys.tickets, json);
+  static String? get myTickets => _get<String>(_Keys.myTickets);
+
+  static Future<void> setMyTickets(String? json) => _set(_Keys.myTickets, json);
 
   static String? get reportDraft => _get<String>(_Keys.reportDraft);
 

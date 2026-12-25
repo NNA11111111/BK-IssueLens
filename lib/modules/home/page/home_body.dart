@@ -34,10 +34,11 @@ class _HomeBodyState extends State<HomeBody> {
     context.goToRoom(code);
   }
 
-  void _submit(String value) {
-    final cubit = context.read<HomeCubit>()..search(value, submitted: true);
+  Future<void> _submit(String value) async {
+    final cubit = context.read<HomeCubit>();
+    await cubit.search(value, submitted: true);
     final room = cubit.state.room;
-    if (room != null) _openRoom(room.code);
+    if (room != null && mounted) _openRoom(room.code);
   }
 
   @override
@@ -107,11 +108,8 @@ class _HomeBodyState extends State<HomeBody> {
                     ],
                   );
                 }
-                if (state.notFound) {
-                  return const NoticeBox.danger(
-                    'Chưa có phòng này trong đợt thí điểm. Hãy kiểm tra lại '
-                    'số trên cửa, hoặc báo văn phòng khoa.',
-                  );
+                if (state.problem case final problem?) {
+                  return NoticeBox.danger(problem);
                 }
                 return Text(
                   'Đợt thí điểm chỉ có một số phòng học.',
