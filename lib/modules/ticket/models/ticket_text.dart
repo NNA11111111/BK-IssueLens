@@ -37,6 +37,7 @@ extension TicketTextX on TicketModel {
     TicketStatus.doing => 'Đang sửa',
     TicketStatus.paused => 'Tạm dừng',
     TicketStatus.done => 'Đã sửa xong',
+    TicketStatus.dropped => 'Không xử lý',
   };
 
   String get roomStatusLabel => switch (status) {
@@ -45,6 +46,7 @@ extension TicketTextX on TicketModel {
     TicketStatus.doing => 'Kỹ thuật viên đã nhận',
     TicketStatus.paused => 'Tạm dừng: $pauseReason',
     TicketStatus.done => 'Đã sửa xong',
+    TicketStatus.dropped => 'Không xử lý: $dropReason',
   };
 
   String get usedPartsLabel {

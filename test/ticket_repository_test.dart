@@ -108,6 +108,22 @@ void main() {
     expect(tickets.find(code)!.verified, isFalse);
   });
 
+  test('đọc gợi ý của AI trong phiếu của tổ', () {
+    TicketModel read(Object? ai) =>
+        TicketModel.fromApi({...api.ticket('B305-0144'), 'ai': ai});
+
+    final ticket = read({
+      'summary': 'Một bóng gần như tắt hẳn.',
+      'hazard': 'none',
+      'priority': 'normal',
+      'bring': ['Bóng tuýp 1,2 m', 'Thang chữ A'],
+    });
+    expect(ticket.aiSummary, 'Một bóng gần như tắt hẳn.');
+    expect(ticket.bring, 'Bóng tuýp 1,2 m, Thang chữ A');
+    expect(read(null).aiSummary, isNull);
+    expect(read({'summary': 'Không rõ.', 'bring': <String>[]}).bring, isNull);
+  });
+
   test('dữ liệu hỏng thì coi như chưa có phiếu', () async {
     await newTickets();
     await Storage.setMyTickets('[{"code":');

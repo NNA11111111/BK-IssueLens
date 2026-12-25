@@ -122,7 +122,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       NoticeBox('Tạm dừng: ${job.pauseReason}'),
       PrimaryButton('Sửa tiếp', onPressed: () => jobsCubit.start(job.code)),
     ],
-    TicketStatus.done => [
+    TicketStatus.done || TicketStatus.dropped => [
       const NoticeBox('Đã sửa xong. Người báo thấy được ảnh sau sửa.'),
       SecondaryButton(
         'Về danh sách việc',

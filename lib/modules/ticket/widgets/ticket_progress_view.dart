@@ -74,35 +74,36 @@ class TicketProgressView extends StatelessWidget {
       ],
       children: [
         TicketTimeline(ticket: ticket),
-        SectionCard(
-          gap: 14,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text('Báo cho tôi khi sửa xong', style: sectionTitleStyle),
-                Text(
-                  'Máy hiện thông báo khi phiếu được đóng. Hoặc lưu đường dẫn '
-                  'để xem lại.',
-                  style: mutedStyle(14),
-                ),
-              ],
-            ),
-            SecondaryButton(
-              ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
-              minHeight: 50,
-              filled: !ticket.notify,
-              selected: ticket.notify,
-              onPressed: () => _toggleNotify(context),
-            ),
-            CopyButton(
-              label: 'Sao chép đường dẫn',
-              borderColor: ColorName.inputBorder,
-              text: 'https://${AppConstants.linkHost}/p/${ticket.code}',
-            ),
-          ],
-        ),
+        if (ticket.status.isOpen)
+          SectionCard(
+            gap: 14,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text('Báo cho tôi khi sửa xong', style: sectionTitleStyle),
+                  Text(
+                    'Máy hiện thông báo khi phiếu được đóng. Hoặc lưu đường dẫn '
+                    'để xem lại.',
+                    style: mutedStyle(14),
+                  ),
+                ],
+              ),
+              SecondaryButton(
+                ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
+                minHeight: 50,
+                filled: !ticket.notify,
+                selected: ticket.notify,
+                onPressed: () => _toggleNotify(context),
+              ),
+              CopyButton(
+                label: 'Sao chép đường dẫn',
+                borderColor: ColorName.inputBorder,
+                text: 'https://${AppConstants.linkHost}/p/${ticket.code}',
+              ),
+            ],
+          ),
       ],
     );
   }

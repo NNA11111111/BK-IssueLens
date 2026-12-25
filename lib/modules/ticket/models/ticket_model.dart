@@ -11,9 +11,10 @@ enum TicketStatus {
   assigned,
   doing,
   paused,
-  done;
+  done,
+  dropped;
 
-  bool get isOpen => this != done;
+  bool get isOpen => this != done && this != dropped;
 }
 
 enum TicketPriority {
@@ -52,6 +53,7 @@ abstract class TicketModel with _$TicketModel {
     DateTime? startedAt,
     DateTime? closedAt,
     String? pauseReason,
+    String? dropReason,
 
     String? photo,
     String? afterPhoto,
@@ -72,6 +74,8 @@ abstract class TicketModel with _$TicketModel {
 
   factory TicketModel.fromApi(Map<String, dynamic> json) {
     final ticket = TicketModel.fromJson(json);
+    final ai = json['ai'] as Map<String, dynamic>?;
+    final bring = (ai?['bring'] as List?)?.join(', ');
     return ticket.copyWith(
       reportedAt: ticket.reportedAt.toLocal(),
       assignedAt: ticket.assignedAt?.toLocal(),
@@ -84,6 +88,8 @@ abstract class TicketModel with _$TicketModel {
       place: json['block'] == null
           ? null
           : 'Khu ${json['block']}, tầng ${json['floor']}',
+      aiSummary: ai?['summary'] as String?,
+      bring: bring == null || bring.isEmpty ? null : bring,
     );
   }
 

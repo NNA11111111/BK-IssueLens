@@ -111,6 +111,17 @@ void main() {
     await t.closeApp();
   });
 
+  testWidgets('phiếu bị bỏ thì người báo thấy lý do', (t) async {
+    api.ticket('E201-0139')
+      ..['status'] = 'dropped'
+      ..['dropReason'] = 'Báo sai phòng';
+    await t.openApp(TicketRoute(code: 'E201-0139'));
+    expect(find.text('Không xử lý'), findsOneWidget);
+    expect(find.text('Lý do: Báo sai phòng'), findsOneWidget);
+    expect(find.text('Bật thông báo'), findsNothing);
+    await t.closeApp();
+  });
+
   testWidgets('phiếu đã xong: mở lại, hoàn tác, xác nhận hết lỗi', (t) async {
     await t.openApp(TicketRoute(code: 'B305-0098'));
     expect(find.text('1 bóng tuýp 1,2 m'), findsOneWidget);
