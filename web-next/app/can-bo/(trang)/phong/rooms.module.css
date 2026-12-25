@@ -1,0 +1,55 @@
+.rooms {
+  min-width: 760px;
+}
+
+.kind::first-letter {
+  text-transform: uppercase;
+}
+
+.switch {
+  min-height: 44px;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.switch span {
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--muted);
+}
+
+.switch span::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.switch[aria-checked="true"] span {
+  background: var(--blue);
+}
+
+.switch[aria-checked="true"] span::before {
+  margin-left: 20px;
+}
+
+.preview {
+  flex: 1 1 300px;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preview h2 {
+  font-size: 20px;
+}

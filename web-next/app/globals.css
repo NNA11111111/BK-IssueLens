@@ -1,0 +1,57 @@
+:root {
+  --blue: #0a62a8;
+  --blue-dark: #064a80;
+  --blue-light: #e1eef9;
+  --yellow: #ffc72c;
+  --background: #f1f6fb;
+  --ink: #10263b;
+  --muted: #4c6073;
+  --border: #cfdce8;
+  --border-strong: #9db6cc;
+  --disabled: #dce6ef;
+  --danger: #c21f1a;
+  --danger-text: #8f1512;
+  --danger-background: #fde9e7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--blue);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}

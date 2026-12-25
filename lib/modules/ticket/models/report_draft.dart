@@ -6,8 +6,6 @@ import 'photo_draft.dart';
 part 'report_draft.freezed.dart';
 part 'report_draft.g.dart';
 
-/// Nội dung người dùng đang điền ở trang báo lỗi. Được giữ lại trên máy khi
-/// gửi không được vì mất mạng.
 @freezed
 abstract class ReportDraft with _$ReportDraft {
   const factory ReportDraft({

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Nét vẽ icon (khung 24x24) lấy nguyên từ thiết kế.
 abstract final class LineIcons {
   static const scan = 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16';
   static const back = 'M15 5l-7 7 7 7';
@@ -45,7 +44,6 @@ class LineIcon extends StatelessWidget {
   }
 }
 
-/// Icon đặt trong hình tròn, dùng ở các trang thông báo.
 class CircleIcon extends StatelessWidget {
   const CircleIcon(
     this.path, {

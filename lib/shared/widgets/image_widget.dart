@@ -9,7 +9,7 @@ class AppImageNetworkWidget extends StatelessWidget {
   final double aspectRatio;
   final double borderRadius;
   final BoxFit boxFit;
-  final bool useAspectRatio; // Control AspectRatio wrapper
+  final bool useAspectRatio;
 
   const AppImageNetworkWidget({
     super.key,
@@ -17,7 +17,7 @@ class AppImageNetworkWidget extends StatelessWidget {
     this.aspectRatio = 16 / 9,
     this.borderRadius = 16.0,
     this.boxFit = BoxFit.cover,
-    this.useAspectRatio = true, // Mặc định vẫn dùng AspectRatio
+    this.useAspectRatio = true,
   });
 
   @override
@@ -29,18 +29,13 @@ class AppImageNetworkWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Widget chứa ảnh
     Widget imageWidget = isValidUrl
         ? CachedNetworkImage(
-            key: ValueKey(imageUrl), // Key để Flutter cache widget
+            key: ValueKey(imageUrl),
             fit: boxFit,
             imageUrl: imageUrl!,
-            cacheKey: imageUrl, // Cache key cho CachedNetworkImage
-            // Bỏ giới hạn kích thước để giữ chất lượng ảnh gốc
-            // maxWidthDiskCache & memCacheWidth có thể làm ảnh bị nhòe
-            fadeInDuration: const Duration(
-              milliseconds: 200,
-            ), // Giảm thời gian fade
+            cacheKey: imageUrl,
+            fadeInDuration: const Duration(milliseconds: 200),
             fadeOutDuration: const Duration(milliseconds: 100),
             placeholder: (context, url) => Shimmer.fromColors(
               baseColor: isDark ? ColorName.backgroundDark : Colors.grey[300]!,
@@ -60,12 +55,10 @@ class AppImageNetworkWidget extends StatelessWidget {
 
     return GestureDetector(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          borderRadius,
-        ), // Điều chỉnh giá trị bo tròn
+        borderRadius: BorderRadius.circular(borderRadius),
         child: useAspectRatio
             ? AspectRatio(aspectRatio: aspectRatio, child: imageWidget)
-            : imageWidget, // Không dùng AspectRatio → fill parent
+            : imageWidget,
       ),
     );
   }

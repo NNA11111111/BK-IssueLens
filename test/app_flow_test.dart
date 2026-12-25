@@ -7,11 +7,9 @@ import 'package:rvc_mobile_application/modules/ticket/models/ticket_model.dart';
 
 import 'support/test_app.dart';
 
-/// Các luồng chính trên app thật. Các test dùng chung một kho phiếu nên mỗi
-/// test làm việc với phòng riêng.
 void main() {
   setUpAll(setUpTestApp);
-  setUp(() => ticketRepository.isOnline = () async => true);
+  setUp(api.reset);
 
   testWidgets('nhập số phòng, mở phòng trống, xem quyền riêng tư', (t) async {
     await t.openApp(const MainRoute());
@@ -52,9 +50,9 @@ void main() {
   });
 
   testWidgets('mất mạng: giữ phiếu, sửa, thoát ra vào lại, gửi lại', (t) async {
-    ticketRepository.isOnline = () async => false;
     await t.openApp(RoomRoute(code: 'E104'));
     await t.tapText('Báo lỗi');
+    api.online = false;
     await t.tapText('Hở dây điện');
     expect(find.textContaining('Đừng chạm vào thiết bị'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'cạnh cửa sổ');
@@ -67,16 +65,37 @@ void main() {
     await t.openApp(ReportRoute(roomCode: 'E104'));
     expect(find.text('cạnh cửa sổ'), findsOneWidget);
     await t.tapText('Gửi không kèm ảnh');
-    ticketRepository.isOnline = () async => true;
+    api.online = true;
     await t.tapText('Gửi lại');
     expect(find.text('Đã gửi phiếu'), findsOneWidget);
     expect(find.textContaining('nguy cơ điện giật'), findsWidgets);
     expect(ticketRepository.heldDraft('E104'), isNull);
 
     await t.tapText('Theo dõi phiếu');
-    expect(find.text('Chờ sửa'), findsOneWidget);
+    expect(find.text('Chờ tiếp nhận'), findsOneWidget);
     await t.tapText('Phiếu của tôi');
     expect(find.text('Hở dây điện'), findsOneWidget);
+    await t.closeApp();
+  });
+
+  testWidgets('mở phòng khi mất mạng, có mạng thì thử lại', (t) async {
+    api.online = false;
+    await t.openApp(RoomRoute(code: 'E201'));
+    expect(find.textContaining('mất mạng'), findsOneWidget);
+    api.online = true;
+    await t.tapText('Thử lại');
+    expect(find.text('Điều hòa không lạnh'), findsOneWidget);
+    await t.closeApp();
+  });
+
+  testWidgets('người khác vừa báo cùng lỗi thì không tạo phiếu mới', (t) async {
+    await t.openApp(ReportRoute(roomCode: 'F108'));
+    api.ticket('F108-0146')['symptom'] = 'Kêu to';
+    await t.tapText('Điều hòa, quạt');
+    await t.tapText('Kêu to');
+    await t.tapText('Gửi không kèm ảnh');
+    expect(find.text('Lỗi này đã có người báo'), findsOneWidget);
+    expect(find.text('Tôi cũng gặp'), findsOneWidget);
     await t.closeApp();
   });
 
@@ -92,11 +111,22 @@ void main() {
     await t.closeApp();
   });
 
+  testWidgets('phiếu bị bỏ thì người báo thấy lý do', (t) async {
+    api.ticket('E201-0139')
+      ..['status'] = 'dropped'
+      ..['dropReason'] = 'Báo sai phòng';
+    await t.openApp(TicketRoute(code: 'E201-0139'));
+    expect(find.text('Không xử lý'), findsOneWidget);
+    expect(find.text('Lý do: Báo sai phòng'), findsOneWidget);
+    expect(find.text('Bật thông báo'), findsNothing);
+    await t.closeApp();
+  });
+
   testWidgets('phiếu đã xong: mở lại, hoàn tác, xác nhận hết lỗi', (t) async {
     await t.openApp(TicketRoute(code: 'B305-0098'));
     expect(find.text('1 bóng tuýp 1,2 m'), findsOneWidget);
     await t.tapText('Vẫn còn lỗi');
-    expect(ticketRepository.find('B305-0098')!.status, TicketStatus.assigned);
+    expect(ticketRepository.find('B305-0098')!.status, TicketStatus.waiting);
     await t.tapText('Bấm nhầm, hoàn tác');
     await t.tapText('Đã hết lỗi');
     expect(find.text('Cảm ơn bạn đã xác nhận'), findsOneWidget);
@@ -128,7 +158,6 @@ void main() {
     expect(find.text('Tạm dừng: thiếu vật tư'), findsWidgets);
     await t.tapText('Sửa tiếp');
 
-    // Chưa có ảnh sau sửa thì không đóng được phiếu.
     await t.tapText('Đã sửa xong');
     final close = t.widget<FilledButton>(find.byType(FilledButton).last);
     expect(close.onPressed, isNull);
@@ -138,9 +167,36 @@ void main() {
     await t.tapText('Chưa sửa được');
     await t.tapText('Không phải việc của tổ');
     expect(find.textContaining('Đã trả phiếu B305-0144'), findsOneWidget);
-    expect(ticketRepository.find('B305-0144')!.team, isNull);
+    expect(jobsCubit.state.job('B305-0144'), isNull);
 
     await t.tapText('Đăng xuất');
+    expect(router.current.name, TechnicianLoginRoute.name);
+    expect(Storage.isLoggedIn, isFalse);
+    expect(api.session, isNull);
+    await t.closeApp();
+  });
+
+  testWidgets('việc mới giao tự hiện ra, hết phiên thì về đăng nhập', (t) async {
+    await t.runAsync(() => authRepository.login(techEmail, techPassword));
+    await t.openApp(const JobsRoute());
+    expect(find.text('Mới giao (1)'), findsOneWidget);
+
+    api.ticket('C204-0136').addAll({'status': 'assigned', 'team': 'Điện'});
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
+    expect(find.text('Mới giao (2)'), findsOneWidget);
+
+    api.online = false;
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
+    expect(find.textContaining('mất mạng'), findsOneWidget);
+    expect(find.text('Mới giao (2)'), findsOneWidget);
+
+    api
+      ..online = true
+      ..session = null;
+    await t.pump(const Duration(seconds: 15));
+    await t.settle();
     expect(router.current.name, TechnicianLoginRoute.name);
     expect(Storage.isLoggedIn, isFalse);
     await t.closeApp();

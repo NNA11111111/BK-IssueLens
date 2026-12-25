@@ -6,7 +6,7 @@ mixin CancelableBaseBloc<T> on BlocBase<T> {
 
   @override
   Future<void> close() async {
-    cancel(); //cancel async if bloc/cubit disposed.
+    cancel();
     super.close();
   }
 

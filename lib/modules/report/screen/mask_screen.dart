@@ -10,7 +10,6 @@ import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../ticket/models/photo_draft.dart';
 
-/// Che thêm trong ảnh: chạm từng ô để tô kín.
 @RoutePage()
 class MaskScreen extends StatefulWidget {
   const MaskScreen({super.key, required this.photo});
@@ -66,7 +65,6 @@ class _MaskScreenState extends State<MaskScreen> {
         Text(_intro, style: ts(16)),
         Center(
           child: ConstrainedBox(
-            // Hiện trọn ảnh, chừa chỗ cho phần còn lại của trang.
             constraints: BoxConstraints(
               maxHeight: MediaQuery.sizeOf(context).height * 0.52,
             ),

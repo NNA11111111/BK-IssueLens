@@ -26,10 +26,8 @@ class AppButtonSendForm extends StatelessWidget {
         child: ElevatedButton(
           onPressed: isEnableButton && !isLoading
               ? () {
-                  // Ẩn bàn phím trước khi xử lý sự kiện
                   FocusScope.of(context).unfocus();
 
-                  // Gọi hàm onPressed nếu không null
                   if (onPressed != null) {
                     onPressed!();
                   }

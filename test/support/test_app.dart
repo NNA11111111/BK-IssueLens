@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -11,18 +12,29 @@ import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 import 'package:rvc_mobile_application/modules/ticket/repositories/ticket_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const techEmail = 'tech@example.test';
-const techPassword = 'test-only';
+import 'fake_api.dart';
 
-/// Chuẩn bị một lần cho mỗi file test: DI, bộ nhớ giả và font thật để đo chữ.
+export 'fake_api.dart' show techEmail, techPassword;
+
+final api = FakeApi();
+
 Future<void> setUpTestApp() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
+  final secrets = <Object?, Object?>{};
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
     const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-    (_) async => null,
+    (call) async {
+      final key = call.arguments['key'];
+      return switch (call.method) {
+        'read' => secrets[key],
+        'write' => secrets[key] = call.arguments['value'],
+        'delete' => secrets.remove(key),
+        _ => null,
+      };
+    },
   );
   messenger.setMockMethodCallHandler(
     const MethodChannel('dev.fluttercommunity.plus/connectivity'),
@@ -33,14 +45,11 @@ Future<void> setUpTestApp() async {
     (_) async => null,
   );
   dotenv.testLoad(
-    mergeWith: {
-      'API_URL_FUNCTION': '',
-      'DEMO_TECH_EMAIL': techEmail,
-      'DEMO_TECH_PASSWORD': techPassword,
-    },
+    mergeWith: {'API_URL_FUNCTION': 'http://api.test'},
   );
   await Storage.setup();
   await GetItUtils.setup();
+  getIt<Dio>(instanceName: 'baseDioClient').httpClientAdapter = api;
 
   final font = FontLoader('BeVietnamPro');
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
@@ -51,15 +60,14 @@ Future<void> setUpTestApp() async {
   await font.load();
 }
 
-/// Kho phiếu riêng với dữ liệu mẫu, cho test không cần giao diện.
-Future<TicketRepository> newTickets({bool online = true}) async {
-  await Storage.setTickets(null);
+Future<TicketRepository> newTickets() async {
+  api.reset();
+  await Storage.setMyTickets(null);
   await Storage.setReportDraft(null);
-  return TicketRepository()..isOnline = () async => online;
+  return TicketRepository(apiClient, photoService);
 }
 
 extension PumpApp on WidgetTester {
-  /// Mở app thật (router, theme, DI) ngay tại [route].
   Future<void> openApp(
     PageRouteInfo route, {
     Size size = const Size(390, 844),
@@ -76,7 +84,6 @@ extension PumpApp on WidgetTester {
     if (router.current.name != SplashRoute.name) {
       router.replaceAll([const SplashRoute()]);
     }
-    // Trang chào tự chuyển sang trang đầu sau 1 giây.
     await settle();
     await settle();
     expect(router.current.name, MainRoute.name);
@@ -86,15 +93,12 @@ extension PumpApp on WidgetTester {
     }
   }
 
-  /// Không dùng pumpAndSettle vì vòng tròn chờ quay mãi.
   Future<void> settle() async {
     for (var i = 0; i < 12; i++) {
       await pump(const Duration(milliseconds: 100));
     }
   }
 
-  /// Chạm vào [text]. Phần chưa cuộn tới có thể chưa được dựng nên cuộn dần
-  /// xuống để tìm.
   Future<void> tapText(String text) async {
     final target = find.text(text).hitTestable();
     for (var i = 0; i < 10 && target.evaluate().isEmpty; i++) {
@@ -108,7 +112,6 @@ extension PumpApp on WidgetTester {
     await settle();
   }
 
-  /// Đóng app và chạy hết các Timer còn lại.
   Future<void> closeApp() async {
     await pumpWidget(const SizedBox());
     await pump(const Duration(seconds: 5));

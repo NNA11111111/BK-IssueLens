@@ -8,6 +8,7 @@ import '../../../core/app/app_navigation.dart';
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
 import '../../../core/services/dialog/dialog_service.dart';
+import '../../../core/services/notification/ticket_watch.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_cards.dart';
@@ -18,7 +19,6 @@ import '../models/ticket_model.dart';
 import '../models/ticket_text.dart';
 import 'ticket_timeline.dart';
 
-/// Phiếu chưa sửa xong: các bước xử lý và nút nhận thông báo.
 class TicketProgressView extends StatelessWidget {
   const TicketProgressView({super.key, required this.ticket});
 
@@ -27,7 +27,7 @@ class TicketProgressView extends StatelessWidget {
   Future<void> _toggleNotify(BuildContext context) async {
     final cubit = context.read<TicketCubit>();
     if (ticket.notify) return cubit.setNotify(false);
-    if (await notificationService.requestPermission()) {
+    if (await notificationService.startWatching()) {
       await cubit.setNotify(true);
     } else {
       await DialogService.toast(
@@ -48,6 +48,7 @@ class TicketProgressView extends StatelessWidget {
         subtitle: '${ticket.name}, phòng ${ticket.roomCode}',
       ),
       gap: 24,
+      onRefresh: context.read<TicketCubit>().load,
       footer: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -74,35 +75,45 @@ class TicketProgressView extends StatelessWidget {
       ],
       children: [
         TicketTimeline(ticket: ticket),
-        SectionCard(
-          gap: 14,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text('Báo cho tôi khi sửa xong', style: sectionTitleStyle),
-                Text(
-                  'Máy hiện thông báo khi phiếu được đóng. Hoặc lưu đường dẫn '
-                  'để xem lại.',
-                  style: mutedStyle(14),
+        if (ticket.status.isOpen)
+          SectionCard(
+            gap: 14,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text(
+                    TicketWatch.supported
+                        ? 'Báo cho tôi khi sửa xong'
+                        : 'Xem lại phiếu này',
+                    style: sectionTitleStyle,
+                  ),
+                  Text(
+                    TicketWatch.supported
+                        ? 'Máy hiện thông báo sau khi phiếu được đóng, thường '
+                              'trong 15 đến 30 phút. Hoặc lưu đường dẫn để xem '
+                              'lại.'
+                        : 'Lưu đường dẫn để mở lại phiếu bất cứ lúc nào.',
+                    style: mutedStyle(14),
+                  ),
+                ],
+              ),
+              if (TicketWatch.supported)
+                SecondaryButton(
+                  ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
+                  minHeight: 50,
+                  filled: !ticket.notify,
+                  selected: ticket.notify,
+                  onPressed: () => _toggleNotify(context),
                 ),
-              ],
-            ),
-            SecondaryButton(
-              ticket.notify ? 'Đã bật thông báo' : 'Bật thông báo',
-              minHeight: 50,
-              filled: !ticket.notify,
-              selected: ticket.notify,
-              onPressed: () => _toggleNotify(context),
-            ),
-            CopyButton(
-              label: 'Sao chép đường dẫn',
-              borderColor: ColorName.inputBorder,
-              text: 'https://${AppConstants.linkHost}/p/${ticket.code}',
-            ),
-          ],
-        ),
+              CopyButton(
+                label: 'Sao chép đường dẫn',
+                borderColor: ColorName.inputBorder,
+                text: 'https://${AppConstants.linkHost}/p/${ticket.code}',
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -5,8 +5,8 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../modules/ticket/models/ticket_model.dart';
 import '../../app/app_router.dart';
 import '../../utils/logger.dart';
+import 'ticket_watch.dart';
 
-/// Thông báo trên máy khi phiếu được sửa xong.
 @lazySingleton
 class NotificationService {
   NotificationService(this._router);
@@ -34,9 +34,22 @@ class NotificationService {
     _ready = true;
   }
 
-  /// Xin quyền hiện thông báo. Trả về false nếu người dùng từ chối.
-  Future<bool> requestPermission() async =>
-      (await Permission.notification.request()).isGranted;
+  Future<void> openLaunchTicket() async {
+    try {
+      await _setup();
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      final code = launch?.notificationResponse?.payload;
+      if (code != null) _router.push(TicketRoute(code: code));
+    } catch (error) {
+      logger.e('Cannot read launch notification: $error');
+    }
+  }
+
+  Future<bool> startWatching() async {
+    if (!(await Permission.notification.request()).isGranted) return false;
+    await TicketWatch.start();
+    return true;
+  }
 
   Future<void> showRepaired(TicketModel ticket) async {
     try {
@@ -58,7 +71,6 @@ class NotificationService {
         payload: ticket.code,
       );
     } catch (error) {
-      // Không hiện được thông báo thì phiếu vẫn phải đóng bình thường.
       logger.e('Cannot show notification: $error');
     }
   }

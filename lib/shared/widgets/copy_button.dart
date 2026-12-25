@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../common/generated/colors.gen.dart';
 import 'app_buttons.dart';
 
-/// Nút sao chép, đổi chữ để báo kết quả.
 class CopyButton extends StatefulWidget {
   const CopyButton({
     super.key,

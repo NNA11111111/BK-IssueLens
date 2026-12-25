@@ -25,7 +25,6 @@ class _Logger {
   final Talker talker;
   _Logger(this.talker);
 
-  // White text
   void d(
     dynamic msg, {
     Object? exception,
@@ -33,7 +32,6 @@ class _Logger {
   }) =>
       talker.debug(msg, exception, stackTrace);
 
-  // Blue text
   void i(
     dynamic msg, {
     Object? exception,
@@ -41,7 +39,6 @@ class _Logger {
   }) =>
       talker.info(msg, exception, stackTrace);
 
-  // Yellow text
   void w(
     dynamic msg, {
     Object? exception,
@@ -49,7 +46,6 @@ class _Logger {
   }) =>
       talker.warning(msg, exception, stackTrace);
 
-  // Red text
   void e(
     dynamic msg, {
     Object? exception,

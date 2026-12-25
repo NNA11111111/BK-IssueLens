@@ -9,13 +9,13 @@ import '../../../core/locators/locator.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/load_page.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../ticket/models/ticket_model.dart';
 import '../cubit/room_cubit.dart';
 import '../models/room_model.dart';
 import '../widgets/issue_card.dart';
 
-/// Trang phòng: các lỗi đang chờ sửa và nút báo lỗi.
 @RoutePage()
 class RoomScreen extends StatelessWidget {
   const RoomScreen({super.key, @PathParam('code') required this.code});
@@ -24,14 +24,23 @@ class RoomScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final room = roomRepository.find(code);
-    if (room == null) return const _UnknownRoom();
     return BlocProvider(
-      create: (_) => RoomCubit(ticketRepository, room.code),
-      child: BlocBuilder<RoomCubit, List<TicketModel>>(
-        builder: (context, issues) => issues.isEmpty
-            ? _NoIssues(room: room)
-            : _Issues(room: room, issues: issues),
+      create: (_) => RoomCubit(roomRepository, ticketRepository, code),
+      child: BlocBuilder<RoomCubit, RoomState>(
+        builder: (context, state) {
+          final room = state.room;
+          if (room == null) {
+            return LoadPage(
+              title: 'Trang phòng',
+              problem: state.problem,
+              onBack: context.goHome,
+              onRetry: context.read<RoomCubit>().load,
+            );
+          }
+          return state.issues.isEmpty
+              ? _NoIssues(room: room)
+              : _Issues(room: room, issues: state.issues);
+        },
       ),
     );
   }
@@ -48,6 +57,7 @@ class _Issues extends StatelessWidget {
     return AppPage(
       header: _RoomHeader(room: room),
       gap: 14,
+      onRefresh: context.read<RoomCubit>().load,
       footer: [
         PrimaryButton(
           'Báo lỗi khác',
@@ -108,6 +118,7 @@ class _NoIssues extends StatelessWidget {
       centered: true,
       gap: 14,
       crossAxisAlignment: CrossAxisAlignment.center,
+      onRefresh: context.read<RoomCubit>().load,
       footer: [
         PrimaryButton(
           'Báo lỗi',
@@ -195,7 +206,6 @@ class _RoomHeader extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       room.code,
-                      // Số phòng đã rất to, không phóng thêm theo cỡ chữ máy.
                       textScaler: TextScaler.noScaling,
                       style: ts(
                         104,
@@ -259,26 +269,6 @@ class _RescanButton extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _UnknownRoom extends StatelessWidget {
-  const _UnknownRoom();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPage(
-      pinnedHeader: CompactHeader(title: 'Trang phòng', onBack: context.goHome),
-      centered: true,
-      footer: [PrimaryButton('Tìm phòng khác', onPressed: context.goHome)],
-      children: [
-        Text(
-          'Chưa có phòng này trong đợt thí điểm.',
-          textAlign: TextAlign.center,
-          style: mutedStyle(),
-        ),
-      ],
     );
   }
 }

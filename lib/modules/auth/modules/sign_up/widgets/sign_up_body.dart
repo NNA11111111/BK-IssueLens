@@ -48,15 +48,12 @@ class _SignUpBodyState extends State<SignUpBody> {
   Widget build(BuildContext context) {
     return BlocListener<SignUpCubit, SignUpState>(
       listener: (context, state) {
-        // Lắng nghe các trạng thái để hiển thị thông báo
         state.whenOrNull(
           success: () {
-            // Điều hướng trở lại sign in
             widget.onToggleMode?.call();
             DialogService.toast(S.of(context).signUpSuccess);
           },
           error: (message) {
-            // Hiển thị thông báo lỗi
             DialogService.toast(message ?? '');
           },
         );
@@ -71,7 +68,6 @@ class _SignUpBodyState extends State<SignUpBody> {
               bool isLoading = false;
               bool isSignUpEnabled = false;
 
-              // Kiểm tra trạng thái lỗi và loading
               stateForm.whenOrNull(
                 error:
                     (
@@ -85,17 +81,13 @@ class _SignUpBodyState extends State<SignUpBody> {
                       _,
                     ) {
                       emailError = emailErrorState;
-                      fullNameError =
-                          firstNameErrorState; // Sử dụng firstNameError slot cho fullName
+                      fullNameError = firstNameErrorState;
                       passwordError = passwordErrorState;
                     },
               );
 
-              stateAuth.whenOrNull(
-                loading: () => isLoading = true, // Bật trạng thái loading
-              );
+              stateAuth.whenOrNull(loading: () => isLoading = true);
 
-              //Kiểm tra điều kiện bật nút Sign Up
               isSignUpEnabled =
                   emailError == null &&
                   fullNameError == null &&
@@ -232,12 +224,10 @@ class _SignUpBodyState extends State<SignUpBody> {
                                     onPressed: () {
                                       FocusScope.of(context).unfocus();
 
-                                      // Generate username from email (phần trước @)
                                       final username = emailController.text
                                           .split('@')
                                           .first;
 
-                                      // Tách full name thành first name và last name
                                       final fullNameParts = fullNameController
                                           .text
                                           .trim()
@@ -249,7 +239,6 @@ class _SignUpBodyState extends State<SignUpBody> {
                                           ? fullNameParts.skip(1).join(' ')
                                           : '';
 
-                                      // Gửi sự kiện sign up
                                       context.read<SignUpCubit>().signUp(
                                         emailController.text,
                                         username,

@@ -10,7 +10,6 @@ enum _StepState { done, current, upcoming }
 
 typedef _Step = ({String title, String detail, _StepState state});
 
-/// Bốn bước xử lý của một phiếu chưa sửa xong.
 class TicketTimeline extends StatelessWidget {
   const TicketTimeline({super.key, required this.ticket});
 
@@ -23,12 +22,23 @@ class TicketTimeline extends StatelessWidget {
         t.status == TicketStatus.doing || t.status == TicketStatus.paused;
     final assignedAt = t.assignedAt;
     final startedAt = t.startedAt;
+    final received = (
+      title: 'Đã nhận phiếu',
+      detail: TicketText.short(t.reportedAt),
+      state: _StepState.done,
+    );
+    if (t.status == TicketStatus.dropped) {
+      return [
+        received,
+        (
+          title: 'Cán bộ không xử lý phiếu này',
+          detail: 'Lý do: ${t.dropReason}',
+          state: _StepState.current,
+        ),
+      ];
+    }
     return [
-      (
-        title: 'Đã nhận phiếu',
-        detail: TicketText.short(t.reportedAt),
-        state: _StepState.done,
-      ),
+      received,
       if (assigned)
         (
           title: 'Cán bộ đã xác nhận mức ${t.priority.label}',

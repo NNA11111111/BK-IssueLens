@@ -4,7 +4,6 @@ import '../../common/generated/colors.gen.dart';
 import '../themes/app_text_style.dart';
 import 'line_icon.dart';
 
-/// Nút chính màu vàng. [onPressed] null thì nút xám, [loading] thì khoá nút.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton(
     this.label, {
@@ -71,7 +70,6 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Nút viền. [filled] đảo thành nền xanh, dùng cho trạng thái đang chọn.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton(
     this.label, {
@@ -86,7 +84,6 @@ class SecondaryButton extends StatelessWidget {
     this.selected,
   });
 
-  /// Bản dùng trên nền camera tối.
   const SecondaryButton.onDark(this.label, {super.key, required this.onPressed})
     : filled = false,
       minHeight = 50,
@@ -105,7 +102,6 @@ class SecondaryButton extends StatelessWidget {
   final Color foreground;
   final Color background;
 
-  /// Khác null thì trình đọc màn hình hiểu đây là nút bật/tắt.
   final bool? selected;
 
   @override
@@ -138,7 +134,6 @@ class SecondaryButton extends StatelessWidget {
   }
 }
 
-/// Đường dẫn dạng chữ, vùng chạm cao tối thiểu 44.
 class LinkButton extends StatelessWidget {
   const LinkButton(
     this.label, {
@@ -174,7 +169,6 @@ class LinkButton extends StatelessWidget {
   }
 }
 
-/// Nút chỉ có icon, 44x44, bắt buộc có nhãn cho trình đọc màn hình.
 class LineIconButton extends StatelessWidget {
   const LineIconButton(
     this.icon, {

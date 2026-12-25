@@ -45,7 +45,6 @@ class PermissionDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Icon
           Container(
             width: 80.w,
             height: 80.w,
@@ -57,7 +56,6 @@ class PermissionDialog extends StatelessWidget {
           ),
           SizedBox(height: 20.h),
 
-          // Title
           Text(
             info.title,
             style: TextStyle(
@@ -69,7 +67,6 @@ class PermissionDialog extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
 
-          // Description
           Text(
             info.description,
             style: TextStyle(
@@ -81,7 +78,6 @@ class PermissionDialog extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
 
-          // Settings instruction
           Container(
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
@@ -101,10 +97,8 @@ class PermissionDialog extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
 
-          // Buttons
           Row(
             children: [
-              // Cancel button
               Expanded(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -127,7 +121,6 @@ class PermissionDialog extends StatelessWidget {
               ),
               SizedBox(width: 12.w),
 
-              // Open Settings button
               Expanded(
                 child: ElevatedButton(
                   onPressed: () async {
@@ -195,7 +188,6 @@ class PermissionDialog extends StatelessWidget {
     }
   }
 
-  /// Static method để show dialog dễ dàng
   static Future<void> show({
     required BuildContext context,
     required PermissionType permissionType,

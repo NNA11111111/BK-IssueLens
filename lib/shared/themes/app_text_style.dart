@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../common/generated/colors.gen.dart';
 
-/// Kiểu chữ theo thiết kế: cỡ chữ tính bằng dp, tự co giãn theo cài đặt cỡ
-/// chữ của máy. Font lấy từ theme.
 TextStyle ts(
   double size, {
   FontWeight weight = FontWeight.w400,
@@ -20,11 +18,9 @@ TextStyle ts(
   );
 }
 
-/// Đoạn chữ phụ màu xám.
 TextStyle mutedStyle([double size = 16]) =>
     ts(size, color: ColorName.textMuted);
 
-/// Tiêu đề trong thẻ và trong từng phần của trang.
 final TextStyle sectionTitleStyle = ts(
   17,
   weight: FontWeight.w700,

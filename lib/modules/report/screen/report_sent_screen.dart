@@ -14,7 +14,6 @@ import '../../ticket/models/device_type.dart';
 import '../../ticket/models/ticket_text.dart';
 import '../../ticket/widgets/ticket_not_found.dart';
 
-/// Đã gửi phiếu: mã phiếu và các bước tiếp theo.
 @RoutePage()
 class ReportSentScreen extends StatelessWidget {
   const ReportSentScreen({super.key, @PathParam('code') required this.code});

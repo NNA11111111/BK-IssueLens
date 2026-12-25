@@ -1,11 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../common/generated/colors.gen.dart';
 import '../../../core/locators/locator.dart';
 import '../../../shared/themes/app_text_style.dart';
 
-/// Ảnh của phiếu: ảnh mẫu trong assets hoặc ảnh trong kho của app.
 class TicketPhoto extends StatelessWidget {
   const TicketPhoto(
     this.photo, {
@@ -17,7 +17,6 @@ class TicketPhoto extends StatelessWidget {
   final String? photo;
   final double height;
 
-  /// Mô tả cho trình đọc màn hình.
   final String label;
 
   @override
@@ -31,8 +30,8 @@ class TicketPhoto extends StatelessWidget {
         color: ColorName.disabledBg,
         child: photo == null
             ? _message('Phiếu không kèm ảnh')
-            : photo.startsWith('assets/')
-            ? SvgPicture.asset(photo, fit: BoxFit.cover, semanticsLabel: label)
+            : photo.startsWith('/')
+            ? _RemotePhoto(photo, key: ValueKey(photo), label: label)
             : Image.file(
                 photoService.file(photo),
                 fit: BoxFit.cover,
@@ -42,16 +41,46 @@ class TicketPhoto extends StatelessWidget {
       ),
     );
   }
-
-  Widget _message(String text) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Text(text, textAlign: TextAlign.center, style: mutedStyle(14)),
-    ),
-  );
 }
 
-/// Nhãn nền tối đặt trên ảnh.
+Widget _message(String text) => Center(
+  child: Padding(
+    padding: const EdgeInsets.all(12),
+    child: Text(text, textAlign: TextAlign.center, style: mutedStyle(14)),
+  ),
+);
+
+class _RemotePhoto extends StatefulWidget {
+  const _RemotePhoto(this.path, {super.key, required this.label});
+
+  final String path;
+  final String label;
+
+  @override
+  State<_RemotePhoto> createState() => _RemotePhotoState();
+}
+
+class _RemotePhotoState extends State<_RemotePhoto> {
+  late final Future<Uint8List> _bytes = apiClient.bytes(widget.path);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _bytes,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return _message('Không mở được ảnh');
+        final bytes = snapshot.data;
+        if (bytes == null) return _message('Đang tải ảnh…');
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          semanticLabel: widget.label,
+        );
+      },
+    );
+  }
+}
+
 class PhotoBadge extends StatelessWidget {
   const PhotoBadge(this.text, {super.key});
 

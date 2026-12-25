@@ -16,7 +16,6 @@ abstract class SignUpRequest with _$SignUpRequest {
     @Default('') String password,
   }) = _SignUpRequest;
 
-  // Phương thức để chuyển đổi từ JSON
   factory SignUpRequest.fromJson(Map<String, dynamic> json) =>
       _$SignUpRequestFromJson(json);
 }

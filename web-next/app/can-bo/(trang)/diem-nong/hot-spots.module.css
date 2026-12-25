@@ -1,0 +1,86 @@
+.heat {
+  width: 100%;
+  min-width: 640px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.heat thead th {
+  padding: 0 6px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.heat th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.heat tbody th {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.heat td {
+  padding: 3px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.heat span {
+  height: 50px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.level0 {
+  background: var(--background);
+  color: var(--muted);
+}
+
+.level1 {
+  background: #cfe3f5;
+}
+
+.level2 {
+  background: #86b8e2;
+}
+
+.level3 {
+  background: var(--blue);
+  color: #fff;
+}
+
+.level4 {
+  background: var(--blue-dark);
+  color: #fff;
+}
+
+.repeated li {
+  padding: 11px 0;
+  border-top: 1px solid var(--disabled);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.repeated strong {
+  width: 68px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.repeated span {
+  flex-grow: 1;
+}
+
+.repeated b {
+  color: var(--blue);
+}

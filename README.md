@@ -2,9 +2,9 @@
 
 Ứng dụng báo hỏng thiết bị phòng học cho Trường Đại học Bách khoa, Đại học Đà Nẵng. Sinh viên và giảng viên quét mã QR ở cửa phòng, chọn lỗi, chụp ảnh rồi gửi phiếu. Kỹ thuật viên nhận việc và đóng phiếu ngay trên app.
 
-Repo này là phần App, viết bằng Flutter. Phần Web cho cán bộ điều phối chưa có ở đây. Bản thiết kế nằm ở [`docs/Giao diện BK-IssueLens.html`](docs/Giao%20di%E1%BB%87n%20BK-IssueLens.html), tải về rồi mở bằng trình duyệt.
+Repo này gồm App viết bằng Flutter và Web viết bằng Next.js trong thư mục [`web-next`](web-next). API nằm ở repo `BE_BK-IssueLens`. Bản thiết kế nằm ở [`docs/Giao diện BK-IssueLens.html`](docs/Giao%20di%E1%BB%87n%20BK-IssueLens.html), tải về rồi mở bằng trình duyệt.
 
-> **Trạng thái:** giao diện App đã xong. Chưa có API nên phiếu chỉ lưu trên máy, xem [Giới hạn hiện tại](#giới-hạn-hiện-tại).
+> **Trạng thái:** app đã chạy với API thật, xem [Giới hạn hiện tại](#giới-hạn-hiện-tại).
 
 ## Chức năng
 
@@ -57,20 +57,22 @@ Cần có Flutter 3.41 trở lên (kênh stable) và Android SDK. Muốn chạy 
 
 | Biến | Ý nghĩa |
 |---|---|
-| `API_URL_FUNCTION` | Địa chỉ API. Để trống thì đăng nhập kỹ thuật viên dùng tài khoản thử bên dưới. |
-| `DEMO_TECH_EMAIL`, `DEMO_TECH_PASSWORD` | Tài khoản kỹ thuật viên dùng thử. Giá trị mẫu có trong `.env.example`. |
+| `API_URL_FUNCTION` | Địa chỉ API. Máy ảo Android dùng `http://10.0.2.2:8000`, điện thoại thật dùng địa chỉ IP của máy tính trong cùng Wi-Fi. |
+| `LINK_HOST` | Tên miền của web, dùng trong mã QR và đường dẫn theo dõi phiếu. |
 
 ### Firebase
 
 Không bắt buộc. Khi chưa có `android/app/google-services.json`, app bỏ qua Firebase và vẫn chạy bình thường.
 
+Thông báo "đã sửa xong" không dùng Firebase: trên Android, app tự kiểm tra các phiếu đã bật thông báo khoảng 15 phút một lần, kể cả khi đã đóng app. iPhone chưa có thông báo này.
+
 ## Dùng thử
 
-Các phòng thí điểm có sẵn: `E201`, `E104`, `F108`, `F207`, `B305`, `C204`.
+Chạy API trước. Dữ liệu mẫu có các phòng `E201`, `E104`, `F108`, `F207`, `B305`, `C204`.
 
 - **Nhập tay:** gõ số phòng ở trang đầu.
 - **Quét QR:** tạo mã QR với nội dung `https://bk-issuelens.example/r/E201`. Mã khác định dạng này sẽ bị từ chối.
-- **Kỹ thuật viên:** bấm "Dành cho kỹ thuật viên" ở trang đầu, đăng nhập bằng tài khoản thử. Tài khoản này thuộc Tổ Điện nên chỉ thấy phiếu của tổ đó.
+- **Kỹ thuật viên:** bấm "Dành cho kỹ thuật viên" ở trang đầu, đăng nhập bằng tài khoản đã tạo ở backend (xem README của `BE_BK-IssueLens`). Mỗi tài khoản chỉ thấy phiếu của tổ mình.
 
 ## Cấu trúc thư mục
 
@@ -99,16 +101,15 @@ Công nghệ chính: `flutter_bloc` (Cubit), `auto_route`, `get_it` + `injectabl
 ```bash
 flutter analyze
 flutter test
-flutter build apk --debug
+flutter build apk --release --target-platform android-arm64
 ```
 
-Bản release cần thêm `android/key.properties` và keystore. Hai file này không nằm trong repo.
+File cài nằm ở `build/app/outputs/flutter-apk/app-release.apk`. Trước khi build, đặt `API_URL_FUNCTION` trong `.env` thành địa chỉ API thật; địa chỉ này được đóng luôn vào file cài.
+
+Bản đưa lên cửa hàng cần `android/key.properties` và keystore, hai file này không nằm trong repo. Khi chưa có, bản build được ký bằng khóa debug của máy, đủ để cài tay và chạy thử.
 
 ## Giới hạn hiện tại
 
-- Phiếu và ảnh chỉ lưu trên máy, chưa đồng bộ giữa các máy. Khi có API, phần cần thay là [`TicketRepository`](lib/modules/ticket/repositories/ticket_repository.dart) và [`RoomRepository`](lib/modules/room/repositories/room_repository.dart).
-- Bước của cán bộ điều phối đang được làm thay trong app: phiếu mới tự xếp mức ưu tiên và giao cho tổ phụ trách.
-- Gợi ý AI chỉ có ở phiếu mẫu.
 - Đã chạy thử trên máy ảo Android. Chưa kiểm tra trên iOS và điện thoại thật.
 - Icon và màn hình khởi động vẫn là logo cũ. Trang quyền riêng tư còn chờ thời hạn lưu dữ liệu và email phụ trách.
 

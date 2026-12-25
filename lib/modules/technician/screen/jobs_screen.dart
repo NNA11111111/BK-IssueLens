@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +8,7 @@ import '../../../common/generated/colors.gen.dart';
 import '../../../core/app/app_navigation.dart';
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
+import '../../../core/services/dialog/dialog_service.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_cards.dart';
@@ -16,7 +19,6 @@ import '../../ticket/widgets/priority_badge.dart';
 import '../cubit/jobs_cubit.dart';
 import '../widgets/job_text.dart';
 
-/// Việc của tổ, chia ba mục: mới giao, đang sửa, đã xong.
 @RoutePage()
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
@@ -26,16 +28,39 @@ class JobsScreen extends StatefulWidget {
 }
 
 class _JobsScreenState extends State<JobsScreen> {
+  static const _refreshEvery = Duration(seconds: 15);
+
+  late final _timer = Timer.periodic(
+    _refreshEvery,
+    (_) => jobsCubit.refresh(),
+  );
+  late final _lifecycle = AppLifecycleListener(onResume: jobsCubit.refresh);
+
   @override
   void initState() {
     super.initState();
-    jobsCubit.open();
+    unawaited(jobsCubit.open());
+    _timer;
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _logout() async {
+    _timer.cancel();
+    final appRouter = context.router;
     await authCubit.logout();
-    if (!mounted) return;
-    context.router.replace(const TechnicianLoginRoute());
+    appRouter.replaceAll([const MainRoute(), const TechnicianLoginRoute()]);
+  }
+
+  Future<void> _sessionEnded() async {
+    await DialogService.toast('Phiên đăng nhập đã hết, hãy đăng nhập lại');
+    await _logout();
   }
 
   void _open(TicketModel job) {
@@ -45,8 +70,10 @@ class _JobsScreenState extends State<JobsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<JobsCubit, JobsState>(
+    return BlocConsumer<JobsCubit, JobsState>(
       bloc: jobsCubit,
+      listenWhen: (before, now) => now.signedOut && !before.signedOut,
+      listener: (_, _) => _sessionEnded(),
       builder: (context, state) {
         final jobs = state.visible;
         return AppPage(
@@ -61,6 +88,7 @@ class _JobsScreenState extends State<JobsScreen> {
               onPressed: _logout,
             ),
           ),
+          onRefresh: jobsCubit.refresh,
           children: [
             EqualGrid(
               columns: 3,
@@ -75,11 +103,14 @@ class _JobsScreenState extends State<JobsScreen> {
               ],
             ),
             if (state.message case final message?) NoticeBox(message),
+            if (state.problem case final problem?) NoticeBox.danger(problem),
             if (jobs.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Text(
-                  'Không có việc nào ở mục này.',
+                  state.loading
+                      ? 'Đang tải việc…'
+                      : 'Không có việc nào ở mục này.',
                   textAlign: TextAlign.center,
                   style: mutedStyle(),
                 ),

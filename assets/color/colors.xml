@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ========================================================= -->
-    <!--  SHARED / GLOBAL (dùng cho cả Light & Dark)               -->
-    <!--  Dùng khi bạn muốn cùng một màu ở cả hai mode.            -->
-    <!--  Gợi ý:                                                   -->
-    <!--    - Màu thương hiệu (primary/secondary)                  -->
-    <!--    - Màu trạng thái (success/warning/error)               -->
-    <!--    - Màu overlay chữ/icon trên nền primary: on_primary    -->
-    <!--    - Màu gradient mặc định: gradient_*                     -->
-    <!-- ========================================================= -->
-
     <color name="basic_dark">#000000</color>
     <color name="basic_light">#FFFFFF</color>
     <color name="primary">#0A62A8</color>
@@ -28,19 +18,6 @@
     <color name="gradient_accent_start">#FFCDBE</color>
     <color name="gradient_accent_end">#A78BFA</color>
 
-    <!-- ========================================================= -->
-    <!--  LIGHT MODE ONLY                                          -->
-    <!--  Map trong theme Light (values/themes.xml):               -->
-    <!--    <item name="android:colorBackground">@color/background_light</item>   -->
-    <!--    <item name="colorSurface">@color/surface_light</item>                 -->
-    <!--    <item name="android:textColorPrimary">@color/ink_light</item>        -->
-    <!--    <item name="android:textColor">@color/text_body_light</item>         -->
-    <!--  Sử dụng:                                                 -->
-    <!--    - background_*: nền app / màn                          -->
-    <!--    - surface_*: card/panel; border_*: viền/divider        -->
-    <!--    - ink_*: tiêu đề; text_body_*: nội dung dài            -->
-    <!--    - chip_*: badge/filter; *_light là màu riêng cho Light -->
-    <!-- ========================================================= -->
     <color name="background_light">#F1F6FB</color>
     <color name="surface_light">#FFFFFF</color>
     <color name="surface_muted_light">#F1F6FB</color>
@@ -57,15 +34,6 @@
     <color name="gradient_accent_start_light">#FFCDBE</color>
     <color name="gradient_accent_end_light">#A78BFA</color>
 
-    <!-- ========================================================= -->
-    <!--  DARK MODE ONLY                                           -->
-    <!--  Map trong theme Night (values-night/themes.xml):         -->
-    <!--    <item name="android:colorBackground">@color/background_dark</item>   -->
-    <!--    <item name="colorSurface">@color/surface_dark</item>                 -->
-    <!--    <item name="android:textColorPrimary">@color/ink_dark</item>         -->
-    <!--    <item name="android:textColor">@color/text_body_dark</item>          -->
-    <!--  Lưu ý: giữ tương phản >= 4.5:1 cho body text             -->
-    <!-- ========================================================= -->
     <color name="background_dark">#0C1211</color>
     <color name="surface_dark">#101615</color>
     <color name="surface_muted_dark">#0F1B19</color>
@@ -82,9 +50,6 @@
     <color name="gradient_accent_start_dark">#FFD6C9</color>
     <color name="gradient_accent_end_dark">#A78BFA</color>
 
-    <!-- ========================================================= -->
-    <!--  BK-ISSUELENS (theo docs/Giao diện BK-IssueLens.html)      -->
-    <!-- ========================================================= -->
     <color name="ink">#10263B</color>
     <color name="text_muted">#4C6073</color>
     <color name="input_border">#9DB6CC</color>
@@ -101,19 +66,4 @@
     <color name="priority_low_bg">#E6EBF0</color>
     <color name="priority_low_text">#3B4F62</color>
 
-    <!-- =================== SAMPLE MAPPING ======================= -->
-    <!--  values/themes.xml (Light)                                -->
-    <!--  <style name="Theme.SkinMate" parent="Theme.Material3.Light.NoActionBar"> -->
-    <!--    <item name="colorPrimary">@color/primary</item>                       -->
-    <!--    <item name="colorOnPrimary">@color/on_primary</item>                  -->
-    <!--    <item name="android:colorBackground">@color/background_light</item>   -->
-    <!--    <item name="colorSurface">@color/surface_light</item>                 -->
-    <!--  </style>                                                                  -->
-    <!--                                                                            -->
-    <!--  values-night/themes.xml (Dark)                                            -->
-    <!--  <style name="Theme.SkinMate" parent="Theme.Material3.Dark.NoActionBar">-->
-    <!--    <item name="android:colorBackground">@color/background_dark</item>    -->
-    <!--    <item name="colorSurface">@color/surface_dark</item>                  -->
-    <!--  </style>                                                                  -->
-    <!-- ========================================================= -->
 </resources>

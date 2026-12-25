@@ -10,7 +10,6 @@ import '../../../shared/widgets/line_icon.dart';
 import '../../ticket/models/photo_draft.dart';
 import '../cubit/report_cubit.dart';
 
-/// Mất mạng khi gửi: phiếu được giữ trên máy, chờ gửi lại.
 class ReportOfflineView extends StatelessWidget {
   const ReportOfflineView({super.key, required this.state});
 

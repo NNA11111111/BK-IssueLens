@@ -19,7 +19,6 @@ class SupportSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header
         Row(
           children: [
             Container(
@@ -52,7 +51,6 @@ class SupportSection extends StatelessWidget {
         ),
         SizedBox(height: 20.h),
 
-        // Support Grid
         GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

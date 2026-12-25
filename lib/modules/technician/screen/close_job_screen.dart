@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app/app_router.dart';
 import '../../../core/locators/locator.dart';
-import '../../../core/services/dialog/dialog_service.dart';
-import '../../../core/utils/logger.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/app_buttons.dart';
 import '../../../shared/widgets/app_page.dart';
@@ -18,7 +16,6 @@ import '../../ticket/widgets/ticket_not_found.dart';
 import '../../ticket/widgets/ticket_photo.dart';
 import '../widgets/part_stepper.dart';
 
-/// Đóng phiếu: bắt buộc có ảnh sau khi sửa.
 @RoutePage()
 class CloseJobScreen extends StatefulWidget {
   const CloseJobScreen({super.key, @PathParam('code') required this.code});
@@ -30,9 +27,8 @@ class CloseJobScreen extends StatefulWidget {
 }
 
 class _CloseJobScreenState extends State<CloseJobScreen> {
-  late final _job = ticketRepository.find(widget.code);
+  late final _job = jobsCubit.state.job(widget.code);
 
-  /// Vật tư đầu danh sách thường là thứ phải thay nên để sẵn 1.
   late final Map<String, int> _parts = {
     for (final (i, part) in (_job?.device.parts ?? const <String>[]).indexed)
       part: i == 0 ? 1 : 0,
@@ -44,7 +40,6 @@ class _CloseJobScreenState extends State<CloseJobScreen> {
   @override
   void dispose() {
     _note.dispose();
-    // Rời trang mà chưa đóng phiếu thì bỏ ảnh.
     final photo = _photo;
     if (photo != null) unawaited(photoService.discard(photo));
     super.dispose();
@@ -64,21 +59,18 @@ class _CloseJobScreenState extends State<CloseJobScreen> {
 
   Future<void> _finish(PhotoDraft photo) async {
     setState(() => _saving = true);
-    try {
-      await jobsCubit.finish(
-        widget.code,
-        photo: photo,
-        usedParts: _parts,
-        note: _note.text,
-      );
-      _photo = null; // Ảnh đã thuộc về phiếu.
-      if (!mounted) return;
+    final done = await jobsCubit.finish(
+      widget.code,
+      photo: photo,
+      usedParts: _parts,
+      note: _note.text,
+    );
+    if (done) _photo = null;
+    if (!mounted) return;
+    if (done) {
       context.router.popUntilRouteWithName(JobsRoute.name);
-    } catch (error) {
-      logger.e('Cannot close ticket: $error');
-      if (!mounted) return;
+    } else {
       setState(() => _saving = false);
-      await DialogService.toast('Chưa đóng được phiếu, hãy thử lại');
     }
   }
 

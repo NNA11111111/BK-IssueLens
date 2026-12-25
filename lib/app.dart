@@ -1,4 +1,3 @@
-// app.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,13 +15,6 @@ import 'shared/themes/dark_mode.dart';
 import 'shared/themes/light_mode.dart';
 import 'initializer.dart';
 
-/**
- *  Ứng dụng chính:
- * - Khởi tạo responsive (ScreenUtil)
- * - Chờ DI sẵn sàng rồi build MaterialApp.router
- * - Tích hợp Talker, SmartDialog, Localizations, Theme/Locale
- */
-/// [App] root widget
 class App extends StatelessWidget {
   const App({super.key});
 
@@ -39,7 +31,6 @@ class App extends StatelessWidget {
   }
 }
 
-/// Bọc các Repository/Bloc providers ở một chỗ cho gọn
 Widget _buildWithProviders({required Widget child}) {
   return MultiBlocProvider(
     providers: [
@@ -53,7 +44,6 @@ Widget _buildWithProviders({required Widget child}) {
   );
 }
 
-/// Phần App chính sau khi DI đã sẵn sàng
 class _AppContent extends StatelessWidget {
   const _AppContent();
 
@@ -61,23 +51,21 @@ class _AppContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => primaryFocus?.unfocus(), // Ẩn bàn phím khi chạm ngoài
+      onTap: () => primaryFocus?.unfocus(),
       child: BlocBuilder<LangCubit, Locale>(
         builder: (context, locale) {
           return BlocListener<SwitchThemeCubit, SwitchThemeState>(
             listener: (context, state) {
-              // Update status bar khi theme thay đổi
               Initializer.instance.updateStatusBarTheme(state.themeMode);
             },
             child: BlocBuilder<SwitchThemeCubit, SwitchThemeState>(
               builder: (context, state) {
                 return MaterialApp.router(
-                  theme: lightMode, // Sử dụng theme lightMode
+                  theme: lightMode,
                   title: AppConstants.nameApp,
-                  darkTheme: darkMode, // Sử dụng theme darkMode
+                  darkTheme: darkMode,
                   themeMode: state.themeMode,
-                  debugShowCheckedModeBanner: false, // Tắt banner debug
-                  // 🌐 Localizations
+                  debugShowCheckedModeBanner: false,
                   supportedLocales: S.delegate.supportedLocales,
                   localizationsDelegates: const [
                     S.delegate,
@@ -87,7 +75,6 @@ class _AppContent extends StatelessWidget {
                   ],
                   locale: locale,
 
-                  // 🧭 Router + Talker + AutoRoute observer
                   routerConfig: router.config(
                     navigatorObservers: () => [
                       FlutterSmartDialog.observer,
@@ -96,7 +83,6 @@ class _AppContent extends StatelessWidget {
                     ],
                   ),
 
-                  // 🔔 SmartDialog + clamp text scale (thay vì tắt hẳn)
                   builder: FlutterSmartDialog.init(
                     toastBuilder: (msg) => AppToast(msg: msg),
                     loadingBuilder: (msg) => AppLoading(msg: msg),

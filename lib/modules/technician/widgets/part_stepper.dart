@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../common/generated/colors.gen.dart';
 import '../../../shared/themes/app_text_style.dart';
 
-/// Một loại vật tư với nút bớt và thêm.
 class PartStepper extends StatelessWidget {
   const PartStepper({
     super.key,

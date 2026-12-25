@@ -12,7 +12,6 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/labeled_input.dart';
 import '../../auth/modules/sign_in/cubit/sign_in_cubit.dart';
 
-/// Kỹ thuật viên đăng nhập để nhận việc của tổ.
 @RoutePage()
 class TechnicianLoginScreen extends StatelessWidget {
   const TechnicianLoginScreen({super.key});

@@ -4,7 +4,6 @@ import '../../../common/generated/colors.gen.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/line_icon.dart';
 
-/// Ô viền nét đứt mời chụp ảnh.
 class TakePhotoBox extends StatelessWidget {
   const TakePhotoBox({super.key, required this.height, required this.onTap});
 

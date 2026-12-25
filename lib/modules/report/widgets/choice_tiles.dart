@@ -4,7 +4,6 @@ import '../../../common/generated/colors.gen.dart';
 import '../../../shared/themes/app_text_style.dart';
 import '../../../shared/widgets/line_icon.dart';
 
-/// Lưới các ô cùng bề rộng; các ô trong một hàng cao bằng nhau.
 class EqualGrid extends StatelessWidget {
   const EqualGrid({
     super.key,
@@ -42,7 +41,6 @@ class EqualGrid extends StatelessWidget {
   }
 }
 
-/// Ô chọn một trong nhiều, có thể kèm icon phía trên.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,

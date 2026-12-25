@@ -48,7 +48,6 @@ class _SignInBodyState extends State<SignInBody> {
   Widget build(BuildContext context) {
     return BlocListener<SignInCubit, SignInState>(
       listener: (context, stateSignIn) {
-        // Lắng nghe các trạng thái để hiển thị thông báo
         stateSignIn.whenOrNull(
           error: (apiError) {
             if (apiError != null) {
@@ -71,7 +70,6 @@ class _SignInBodyState extends State<SignInBody> {
               bool isLoading = false;
               bool isLoginEnabled = false;
 
-              // Kiểm tra trạng thái lỗi và loading
               stateForm.whenOrNull(
                 error: (_, emailErrorState, passwordErrorState, _, _, _, _, _) {
                   emailError = emailErrorState;
@@ -85,7 +83,6 @@ class _SignInBodyState extends State<SignInBody> {
                 },
               );
 
-              // Kiểm tra điều kiện bật nút login
               isLoginEnabled =
                   emailError == null &&
                   passwordError == null &&
@@ -97,7 +94,6 @@ class _SignInBodyState extends State<SignInBody> {
                 onTap: () {
                   FocusScope.of(context).unfocus();
 
-                  // Logic mới: chỉ clear error cho field đang rỗng
                   final isEmailEmpty = emailController.text.trim().isEmpty;
                   final isPasswordEmpty = passwordController.text
                       .trim()
@@ -105,17 +101,14 @@ class _SignInBodyState extends State<SignInBody> {
                   final hasEmailError = emailError != null;
                   final hasPasswordError = passwordError != null;
 
-                  // Case 1: Email rỗng nhưng có error -> clear email error
                   if (isEmailEmpty && hasEmailError) {
                     context.read<form.FormCubit>().validateEmail('');
                   }
 
-                  // Case 2: Password rỗng nhưng có error -> clear password error
                   if (isPasswordEmpty && hasPasswordError) {
                     context.read<form.FormCubit>().validatePassword('');
                   }
 
-                  // Case 3: Cả 2 đều rỗng và có error -> clear tất cả
                   if (isEmailEmpty &&
                       isPasswordEmpty &&
                       (hasEmailError || hasPasswordError)) {
@@ -140,7 +133,6 @@ class _SignInBodyState extends State<SignInBody> {
                           ),
                         ),
 
-                        // Tiêu đề
                         Flexible(
                           flex: 3,
                           fit: FlexFit.tight,
@@ -170,7 +162,6 @@ class _SignInBodyState extends State<SignInBody> {
 
                                   SizedBox(height: 8.0.h),
 
-                                  // Mô tả
                                   Center(
                                     child: AppText(
                                       S.of(context).welcomeBackMessage,
@@ -193,9 +184,7 @@ class _SignInBodyState extends State<SignInBody> {
                                     },
                                   ),
 
-                                  SizedBox(
-                                    height: 16.0.h,
-                                  ), // Khoảng cách giữa các trường
+                                  SizedBox(height: 16.0.h),
                                   PasswordTextField(
                                     controller: passwordController,
                                     errorText: passwordError,

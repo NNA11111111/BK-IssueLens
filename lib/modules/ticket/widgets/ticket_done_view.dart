@@ -12,7 +12,6 @@ import '../models/ticket_model.dart';
 import '../models/ticket_text.dart';
 import 'ticket_photo.dart';
 
-/// Phiếu đã sửa xong: ảnh trước/sau, thông tin sửa và câu hỏi xác nhận.
 class TicketDoneView extends StatelessWidget {
   const TicketDoneView({super.key, required this.ticket});
 
@@ -30,6 +29,7 @@ class TicketDoneView extends StatelessWidget {
         title: 'Đã sửa xong',
         subtitle: '${ticket.name}, phòng ${ticket.roomCode}',
       ),
+      onRefresh: context.read<TicketCubit>().load,
       footer: [
         LinkButton(
           'Về phiếu của tôi',
@@ -59,7 +59,7 @@ class TicketDoneView extends StatelessWidget {
               InfoRow('Ghi chú', ticket.closeNote),
           ],
         ),
-        SectionCard(children: _verdict(context)),
+        if (ticket.mine) SectionCard(children: _verdict(context)),
       ],
     );
   }

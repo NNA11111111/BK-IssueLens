@@ -11,7 +11,6 @@ import '../../language/generated/l10n.dart';
 class DialogService {
   DialogService._();
 
-  // ----------------------------- TOAST -----------------------------
   static Future<void> toast(
     String msg, {
     bool debounce = true,
@@ -31,7 +30,6 @@ class DialogService {
     );
   }
 
-  // ---------------------------- LOADING ----------------------------
   static Future<void> showLoading({String? msg}) async {
     await SmartDialog.showLoading(msg: msg ?? 'Loading...');
   }
@@ -52,8 +50,6 @@ class DialogService {
     }
   }
 
-  // ----------------------------- CONFIRM ----------------------------
-  /// Dialog xác nhận đơn giản, trả về true/false
   static Future<bool> confirm({
     required String title,
     String? message,
@@ -69,7 +65,7 @@ class DialogService {
 
     await SmartDialog.show(
       tag: tag,
-      keepSingle: true, // đảm bảo chỉ 1 confirm hiển thị
+      keepSingle: true,
       clickMaskDismiss: barrierDismissible,
       builder: (context) => AppConfirmDialog(
         title: title,
@@ -93,8 +89,6 @@ class DialogService {
     return completer.future;
   }
 
-  // ----------------------------- CUSTOM ----------------------------
-  /// Show custom dialog nhẹ, có tag/keepSingle để chống trùng
   static Future<T?> showCustom<T>({
     required WidgetBuilder builder,
     String? tag,
@@ -115,8 +109,6 @@ class DialogService {
     );
   }
 
-  // ----------------------------- ERROR ----------------------------
-  /// Hiển thị dialog lỗi với các callback tùy chỉnh
   static Future<void> showError({
     required String title,
     required String content,
@@ -143,8 +135,6 @@ class DialogService {
     );
   }
 
-  // ----------------------------- ATTACH ----------------------------
-  /// Attach dialog bám theo 1 widget (cần BuildContext của widget đó)
   static Future<T?> showAttach<T>({
     required BuildContext targetContext,
     required WidgetBuilder builder,
@@ -158,7 +148,6 @@ class DialogService {
     );
   }
 
-  /// Attach qua GlobalKey để không phụ thuộc context tại chỗ gọi
   static Future<T?> showAttachWithKey<T>({
     required GlobalKey key,
     required WidgetBuilder builder,
@@ -175,7 +164,6 @@ class DialogService {
     );
   }
 
-  // --------------------------- QUẢN LÝ OVERLAY ----------------------
   static Future<void> dismissTag(String tag) => SmartDialog.dismiss(tag: tag);
 
   static bool exists({String? tag}) => SmartDialog.checkExist(tag: tag);
@@ -183,9 +171,6 @@ class DialogService {
   static Future<void> dismissAll() => SmartDialog.dismiss();
 }
 
-// ========================== WIDGETS NHẸ =============================
-
-/// Toast mặc định: nhẹ, khởi tạo nhanh
 class AppToast extends StatelessWidget {
   final String msg;
   final Widget? icon;
@@ -230,7 +215,6 @@ class AppToast extends StatelessWidget {
   }
 }
 
-/// Loading mặc định: tối giản để CPU/GPU thấp
 class AppLoading extends StatelessWidget {
   final String? msg;
   const AppLoading({super.key, this.msg});
@@ -267,7 +251,6 @@ class AppLoading extends StatelessWidget {
   }
 }
 
-/// Confirm dialog mặc định: tập trung vào tốc độ render & dễ đọc
 class AppConfirmDialog extends StatelessWidget {
   final String title;
   final String? message;
@@ -353,7 +336,6 @@ class AppConfirmDialog extends StatelessWidget {
   }
 }
 
-/// Error dialog: hiển thị lỗi với tùy chọn retry hoặc đóng
 class AppErrorDialog extends StatelessWidget {
   final String title;
   final String content;
@@ -451,7 +433,6 @@ class AppErrorDialog extends StatelessWidget {
   }
 }
 
-/// Dialog với hai nút: Cancel và một nút tùy chỉnh (thường là Open Settings)
 class AppDialogWithTwoButton extends StatelessWidget {
   final String title;
   final String titleButton;
@@ -505,7 +486,6 @@ class AppDialogWithTwoButton extends StatelessWidget {
                   children: [
                     TextButton(
                       onPressed: () {
-                        // Hỗ trợ cả showDialog và SmartDialog.show()
                         if (tag != null) {
                           SmartDialog.dismiss(tag: tag);
                         } else {
@@ -518,7 +498,6 @@ class AppDialogWithTwoButton extends StatelessWidget {
                     ElevatedButton(
                       onPressed: () {
                         onTap();
-                        // Hỗ trợ cả showDialog và SmartDialog.show()
                         if (tag != null) {
                           SmartDialog.dismiss(tag: tag);
                         } else {

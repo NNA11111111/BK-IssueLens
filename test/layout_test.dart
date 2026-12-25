@@ -3,19 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rvc_mobile_application/core/app/app_router.dart';
 import 'package:rvc_mobile_application/core/locators/locator.dart';
-import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
-import 'package:rvc_mobile_application/modules/profile/models/user_model.dart';
 
 import 'support/test_app.dart';
 
-/// Mọi trang không cần camera phải vẽ được, không tràn khung, từ máy nhỏ cỡ
-/// chữ lớn tới máy tính bảng. Tràn khung làm test báo lỗi.
 void main() {
   setUpAll(() async {
     await setUpTestApp();
-    await Storage.setUser(
-      UserModel(userId: 'test', email: techEmail, displayName: 'Tổ Điện'),
-    );
+    await authRepository.login(techEmail, techPassword);
+    await ticketRepository.load('E201-0145');
+    await jobsCubit.refresh();
   });
 
   final pages = <String, PageRouteInfo>{
@@ -46,7 +42,7 @@ void main() {
       testWidgets('$name trên máy $screen', (t) async {
         await t.openApp(route, size: size, textScale: scale);
         expect(router.current.name, route.routeName);
-        // Cuộn hết trang để phần dưới cũng được dựng.
+        expect(find.byType(CircularProgressIndicator), findsNothing);
         for (var i = 0; i < 6; i++) {
           await t.drag(
             find.byType(CustomScrollView).hitTestable().last,

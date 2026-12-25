@@ -18,7 +18,6 @@ class LegalSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header
         Row(
           children: [
             Container(
@@ -51,7 +50,6 @@ class LegalSection extends StatelessWidget {
         ),
         SizedBox(height: 20.h),
 
-        // Legal Grid
         GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

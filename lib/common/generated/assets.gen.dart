@@ -78,32 +78,8 @@ class $AssetsImagesGen {
   AssetGenImage get logoApp =>
       const AssetGenImage('assets/images/logo_app.png');
 
-  /// File path: assets/images/photo_lamp_flicker.svg
-  SvgGenImage get photoLampFlicker =>
-      const SvgGenImage('assets/images/photo_lamp_flicker.svg');
-
-  /// File path: assets/images/photo_lamp_off.svg
-  SvgGenImage get photoLampOff =>
-      const SvgGenImage('assets/images/photo_lamp_off.svg');
-
-  /// File path: assets/images/photo_lamp_on.svg
-  SvgGenImage get photoLampOn =>
-      const SvgGenImage('assets/images/photo_lamp_on.svg');
-
-  /// File path: assets/images/photo_outlet_loose.svg
-  SvgGenImage get photoOutletLoose =>
-      const SvgGenImage('assets/images/photo_outlet_loose.svg');
-
   /// List of all assets
-  List<dynamic> get values => [
-    appIcon,
-    imgCameraFrame,
-    logoApp,
-    photoLampFlicker,
-    photoLampOff,
-    photoLampOn,
-    photoOutletLoose,
-  ];
+  List<AssetGenImage> get values => [appIcon, imgCameraFrame, logoApp];
 }
 
 class $AssetsLottiesGen {

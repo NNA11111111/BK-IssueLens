@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// A centralized bottom sheet utility class with consistent styling and behavior
 class BottomSheetApp {
-  /// Shows a modal bottom sheet with standard configuration
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,
@@ -40,7 +38,6 @@ class BottomSheetApp {
     );
   }
 
-  /// Shows a modal bottom sheet with a custom builder
   static Future<T?> showWithBuilder<T>({
     required BuildContext context,
     required Widget Function(BuildContext) builder,

@@ -1,9 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-/// Only one pointer recognizer
 class OnlyOnePointerRecognizer extends OneSequenceGestureRecognizer {
-  /// Singleton
   static final instance = OnlyOnePointerRecognizer._();
 
   OnlyOnePointerRecognizer._();
@@ -12,7 +10,6 @@ class OnlyOnePointerRecognizer extends OneSequenceGestureRecognizer {
 
   int _p = 0;
 
-  /// Set is enable multiple touching
   // ignore: use_setters_to_change_properties
   void setIsEnableMultiple({required bool isEnable}) =>
       _isEnableMultipleTouching = isEnable;
@@ -45,14 +42,9 @@ class OnlyOnePointerRecognizer extends OneSequenceGestureRecognizer {
   }
 }
 
-/// {@template only_one_pointer_recognizer_widget}
-/// Just support only one pointer at the moment
-/// {@endtemplate}
 class OnlyOnePointerRecognizerWidget extends StatelessWidget {
-  /// {@macro only_one_pointer_recognizer_widget}
   const OnlyOnePointerRecognizerWidget({super.key, this.child});
 
-  /// Child to builder
   final Widget? child;
 
   @override

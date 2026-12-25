@@ -7,7 +7,7 @@ import '../../../shared/widgets/dialog_error.dart';
 import 'network_cubit.dart';
 
 BlocListener<NetworkCubit, NetworkState> networkListenerBlocListener({
-  required VoidCallback onConnected, // Hàm callback được truyền vào
+  required VoidCallback onConnected,
 }) {
   return BlocListener<NetworkCubit, NetworkState>(
     listener: (context, state) {
@@ -16,7 +16,7 @@ BlocListener<NetworkCubit, NetworkState> networkListenerBlocListener({
           builder: (_) {
             return DialogError(
               onNetworkPressed: () {
-                Navigator.pop(context); // Đóng dialog
+                Navigator.pop(context);
               },
               onErrorPressed: () {},
               title: S.of(context).titleNoInternet,
@@ -28,7 +28,6 @@ BlocListener<NetworkCubit, NetworkState> networkListenerBlocListener({
       }
 
       if (state is NetworkConnected) {
-        // Gọi hàm callback khi mạng được kết nối
         onConnected();
 
         SmartDialog.showToast(

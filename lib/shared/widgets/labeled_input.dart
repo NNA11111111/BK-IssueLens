@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../common/generated/colors.gen.dart';
 import '../themes/app_text_style.dart';
 
-/// Ô nhập có nhãn phía trên theo thiết kế.
 class LabeledInput extends StatelessWidget {
   const LabeledInput({
     super.key,

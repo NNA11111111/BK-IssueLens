@@ -16,7 +16,6 @@ import '../../ticket/widgets/ticket_photo.dart';
 import '../cubit/jobs_cubit.dart';
 import '../widgets/job_text.dart';
 
-/// Chi tiết việc: ảnh, gợi ý, và các nút theo trạng thái của phiếu.
 @RoutePage()
 class JobDetailScreen extends StatefulWidget {
   const JobDetailScreen({super.key, @PathParam('code') required this.code});
@@ -28,11 +27,8 @@ class JobDetailScreen extends StatefulWidget {
 }
 
 class _JobDetailScreenState extends State<JobDetailScreen> {
-  /// Đang chọn lý do chưa sửa được.
   bool _choosingReason = false;
 
-  /// Phiếu trả về điều phối không còn thuộc tổ, giữ lại để trang không nháy
-  /// trong lúc đóng.
   TicketModel? _lastJob;
 
   static const _pauseReasons = ['Thiếu vật tư', 'Phòng đang có giờ học'];
@@ -43,8 +39,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   }
 
   Future<void> _giveBack() async {
-    await jobsCubit.giveBack(widget.code);
-    if (mounted) await context.router.maybePop();
+    final done = await jobsCubit.giveBack(widget.code);
+    if (done && mounted) await context.router.maybePop();
   }
 
   @override
@@ -58,7 +54,6 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         if (job == null) return const TicketNotFound();
         _lastJob = job;
         final choosing = _choosingReason && job.status == TicketStatus.doing;
-        final place = roomRepository.find(job.roomCode)?.place;
 
         return AppPage(
           pinnedHeader: CompactHeader(
@@ -77,7 +72,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                   '${job.roomCode}: ${job.name}',
                   style: ts(26, weight: FontWeight.w800, height: 1.25),
                 ),
-                Text([?place, job.jobMeta].join('. '), style: mutedStyle(14)),
+                Text([?job.place, job.jobMeta].join('. '), style: mutedStyle(14)),
               ],
             ),
             if (choosing) _reasons() else ..._info(job),
@@ -127,7 +122,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       NoticeBox('Tạm dừng: ${job.pauseReason}'),
       PrimaryButton('Sửa tiếp', onPressed: () => jobsCubit.start(job.code)),
     ],
-    TicketStatus.done => [
+    TicketStatus.done || TicketStatus.dropped => [
       const NoticeBox('Đã sửa xong. Người báo thấy được ảnh sau sửa.'),
       SecondaryButton(
         'Về danh sách việc',

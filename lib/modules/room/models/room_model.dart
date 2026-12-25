@@ -1,23 +1,26 @@
 import 'package:equatable/equatable.dart';
 
-/// Phòng học trong đợt thí điểm.
 class RoomModel extends Equatable {
   const RoomModel({
     required this.code,
     required this.block,
     required this.floor,
-    this.kind = 'phòng lý thuyết',
+    required this.kind,
   });
+
+  RoomModel.fromJson(Map<String, dynamic> json)
+    : code = json['code'] as String,
+      block = json['block'] as String,
+      floor = json['floor'] as int,
+      kind = json['kind'] as String;
 
   final String code;
   final String block;
   final int floor;
   final String kind;
 
-  /// "Khu E, tầng 2"
   String get place => 'Khu $block, tầng $floor';
 
-  /// "Khu E, tầng 2, phòng lý thuyết"
   String get description => '$place, $kind';
 
   @override
